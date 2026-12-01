@@ -59,7 +59,7 @@ export function PersonaSwitcher({
         role="dialog"
         aria-modal="true"
         aria-labelledby="persona-switcher-title"
-        className="w-full max-w-[440px] overflow-hidden rounded-3xl border"
+        className="classic-surface w-full max-w-[440px] overflow-hidden rounded-3xl border"
         style={{
           borderColor: "var(--divider)",
           backgroundColor: "var(--surface-elevated)",
@@ -121,18 +121,18 @@ export function PersonaSwitcher({
                 onClick={() => selectPersona(persona)}
                 aria-pressed={isSelected}
                 className={cn(
-                  "relative flex min-h-18 items-center gap-3 rounded-2xl px-3.5 py-3 text-left",
+                  "classic-prompt-card relative flex min-h-18 items-center gap-3 rounded-2xl px-3.5 py-3 text-left",
                   "transition-[transform,box-shadow,filter] duration-150 hover:-translate-y-0.5 hover:brightness-[0.98] active:scale-[0.98]",
                   "focus-visible:outline-2 focus-visible:outline-offset-2",
                 )}
                 style={{
                   backgroundColor: `var(${persona.colorVar})`,
                   color: "var(--prompt-card-text)",
-                  boxShadow: isSelected ? "inset 0 0 0 2px var(--accent)" : "none",
+                  boxShadow: isSelected ? "inset 0 0 0 2px var(--accent)" : undefined,
                 }}
               >
                 <span
-                  className="grid h-10 w-10 shrink-0 place-items-center rounded-xl"
+                  className="classic-prompt-icon grid h-10 w-10 shrink-0 place-items-center rounded-xl"
                   style={{
                     backgroundColor: "var(--prompt-card-icon-bg)",
                     color: `var(${persona.colorVar}-icon)`,

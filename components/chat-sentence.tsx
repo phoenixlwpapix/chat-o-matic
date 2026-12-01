@@ -28,7 +28,7 @@ function SentenceCard({ sentence, onFollowUp }: { sentence: SentenceSpec; onFoll
   const titleId = useId();
   const detailId = useId();
   const selected = sentence.chunks[active];
-  return <section aria-labelledby={titleId} className="not-prose my-4 min-w-0 overflow-hidden rounded-[18px] border border-[var(--divider)] bg-[var(--surface-elevated)] text-[var(--ai-bubble-text)]" style={{ boxShadow: "0 2px 10px -4px rgba(var(--shadow-color), 0.06)" }}>
+  return <section aria-labelledby={titleId} className="classic-surface not-prose my-4 min-w-0 overflow-hidden rounded-[18px] border border-[var(--divider)] bg-[var(--surface-elevated)] text-[var(--ai-bubble-text)]" style={{ boxShadow: "0 2px 10px -4px rgba(var(--shadow-color), 0.06)" }}>
     <header className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--divider)] px-4 py-3">
       <span className="inline-flex items-center gap-2"><Languages aria-hidden="true" className="h-4 w-4 shrink-0 text-[var(--accent)]" /><span id={titleId} className="text-sm font-semibold">{sentence.label ? `句子拆解 · ${sentence.label}` : "句子拆解"}</span></span>
       <span className="rounded-full bg-[var(--header-tag-bg)] px-2.5 py-0.5 text-xs font-semibold text-[var(--header-tag-text)]">{sentence.chunks.length} 个成分</span>

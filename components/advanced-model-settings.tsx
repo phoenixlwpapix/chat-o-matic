@@ -76,7 +76,7 @@ export function AdvancedModelSettings() {
   return (
     <section
       aria-labelledby="advanced-model-heading"
-      className="space-y-3 rounded-2xl border p-5"
+      className="classic-surface space-y-3 rounded-2xl border p-5"
       style={{
         borderColor: "var(--divider)",
         backgroundColor: "var(--surface-elevated)",

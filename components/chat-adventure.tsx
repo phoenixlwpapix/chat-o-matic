@@ -41,7 +41,7 @@ export function ChatAdventure({ update, messageId, disabled, awaitingUpdate, onR
   const current = scene ?? update.updateDataModel.value;
 
   return (
-    <section aria-labelledby={titleId} className="w-full min-w-0 max-w-[780px] overflow-hidden rounded-[18px] border border-[var(--divider)] bg-[var(--surface-elevated)] text-[var(--ai-bubble-text)]" style={{ boxShadow: "0 2px 10px -4px rgba(var(--shadow-color), 0.06)" }}>
+    <section aria-labelledby={titleId} className="classic-surface w-full min-w-0 max-w-[780px] overflow-hidden rounded-[18px] border border-[var(--divider)] bg-[var(--surface-elevated)] text-[var(--ai-bubble-text)]" style={{ boxShadow: "0 2px 10px -4px rgba(var(--shadow-color), 0.06)" }}>
       <header className="flex items-center justify-between gap-3 border-b border-[var(--divider)] px-4 py-3">
         <h2 id={titleId} ref={headingRef} tabIndex={-1} className="flex items-center gap-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]">
           <Compass aria-hidden="true" className="size-4 shrink-0 text-[var(--accent)]" />探索面板

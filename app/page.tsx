@@ -165,7 +165,7 @@ function createChatRequestBody(
 }
 
 export default function Home() {
-  const { theme, setTheme } = useTheme();
+  const { theme, setTheme, uiStyle, setUiStyle } = useTheme();
   const {
     personaId,
     searchMode,
@@ -828,7 +828,7 @@ export default function Home() {
             aria-label="上传图片"
             disabled={isLoading || pendingImages.length >= 4}
             title={`上传图片（${pendingImages.length}/4）`}
-            className="relative inline-flex h-10 w-10 shrink-0 touch-manipulation items-center justify-center rounded-xl transition-[background-color,color,filter] duration-150 hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--input-focus-ring)] disabled:cursor-not-allowed disabled:opacity-40 md:h-9 md:w-9"
+            className="classic-btn-sm classic-btn-image relative inline-flex h-10 w-10 shrink-0 touch-manipulation items-center justify-center rounded-xl transition-[background-color,color,filter] duration-150 hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--input-focus-ring)] disabled:cursor-not-allowed disabled:opacity-40 md:h-9 md:w-9"
             style={{
               backgroundColor: "var(--tool-bg)",
               color:
@@ -859,7 +859,7 @@ export default function Home() {
             disabled={isLoading}
             aria-label={`联网模式：${currentSearchMode.label}，点击切换`}
             title={`${currentSearchMode.label}：${currentSearchMode.description}（点击切换）`}
-            className="inline-flex h-10 shrink-0 touch-manipulation items-center gap-1.5 rounded-xl px-2.5 text-xs font-semibold transition-[background-color,color,opacity,filter] duration-150 hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--input-focus-ring)] disabled:cursor-not-allowed disabled:opacity-40 md:h-9"
+            className="classic-btn-sm inline-flex h-10 shrink-0 touch-manipulation items-center gap-1.5 rounded-xl px-2.5 text-xs font-semibold transition-[background-color,color,opacity,filter] duration-150 hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--input-focus-ring)] disabled:cursor-not-allowed disabled:opacity-40 md:h-9"
             style={
               searchMode === "always"
                 ? {
@@ -904,12 +904,13 @@ export default function Home() {
           {isSpeechSupported && (
             <button
               type="button"
+              data-listening={isListening || undefined}
               onClick={toggleVoiceInput}
               aria-label={isListening ? "停止语音输入" : "开始语音输入"}
               disabled={isLoading}
               title={isListening ? "停止语音输入" : "语音输入"}
               className={cn(
-                "inline-flex h-10 w-10 shrink-0 touch-manipulation items-center justify-center rounded-xl transition-[background-color,color,filter] duration-150 hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--input-focus-ring)] disabled:cursor-not-allowed disabled:opacity-40 md:h-9 md:w-9",
+                "classic-btn-sm classic-btn-voice inline-flex h-10 w-10 shrink-0 touch-manipulation items-center justify-center rounded-xl transition-[background-color,color,filter] duration-150 hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--input-focus-ring)] disabled:cursor-not-allowed disabled:opacity-40 md:h-9 md:w-9",
                 isListening && "animate-pulse motion-reduce:animate-none",
               )}
               style={
@@ -939,7 +940,7 @@ export default function Home() {
               onClick={handleStop}
               aria-label="停止生成"
               title="停止生成"
-              className="inline-flex h-10 w-10 shrink-0 touch-manipulation items-center justify-center rounded-xl transition-[transform,filter] duration-150 hover:brightness-95 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--input-focus-ring)] md:h-9 md:w-9"
+              className="classic-btn-sm inline-flex h-10 w-10 shrink-0 touch-manipulation items-center justify-center rounded-xl transition-[transform,filter] duration-150 hover:brightness-95 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--input-focus-ring)] md:h-9 md:w-9"
               style={{
                 backgroundColor: "var(--hot-badge-bg)",
                 color: "var(--hot-badge-text)",
@@ -954,7 +955,7 @@ export default function Home() {
               title="发送消息（Enter）"
               disabled={!hasDraft}
               className={cn(
-                "inline-flex h-10 w-10 shrink-0 touch-manipulation items-center justify-center rounded-xl transition-[background-color,color,transform,opacity] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--input-focus-ring)] md:h-9 md:w-9",
+                "classic-btn-sm classic-btn-send inline-flex h-10 w-10 shrink-0 touch-manipulation items-center justify-center rounded-xl transition-[background-color,color,transform,opacity] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--input-focus-ring)] md:h-9 md:w-9",
                 hasDraft
                   ? "hover:bg-[var(--accent-hover)] active:scale-95"
                   : "cursor-not-allowed opacity-60",
@@ -981,10 +982,10 @@ export default function Home() {
 
   return (
     <main
-      className="relative flex h-dvh min-h-dvh w-full overflow-hidden"
-      style={{ backgroundColor: "var(--surface-canvas)" }}
+      className="chat-app-root relative flex h-dvh min-h-dvh w-full overflow-hidden"
+      style={{ backgroundColor: "var(--page-bg)" }}
     >
-      <div className="flex h-full w-full min-w-0">
+      <div className="chat-layout-frame flex h-full w-full min-w-0">
         {/* ── 左侧边栏 ── */}
 
         {/* 移动端 / 平板竖屏遮罩 */}
@@ -1060,7 +1061,7 @@ export default function Home() {
 
           {/* 搜索历史标题 */}
           <div
-            className="flex items-center gap-2 rounded-xl border px-3 transition-[border-color,box-shadow] duration-150 focus-within:ring-2 focus-within:ring-[var(--composer-ring)]"
+            className="classic-input-wrap flex items-center gap-2 rounded-xl border px-3 transition-[border-color,box-shadow] duration-150 focus-within:ring-2 focus-within:ring-[var(--composer-ring)]"
             style={{
               backgroundColor: "var(--surface-elevated)",
               borderColor: "var(--divider)",
@@ -1123,6 +1124,7 @@ export default function Home() {
             replyLanguage={replyLanguage}
             onReplyLanguageChange={setReplyLanguage}
             theme={theme}
+            uiStyle={uiStyle}
             userAvatar={userAvatar}
             userName={userName}
             chatFont={chatFont}
@@ -1132,6 +1134,7 @@ export default function Home() {
             onOpenChange={setSettingsOpen}
             onSearchModeChange={setSearchMode}
             onThemeChange={setTheme}
+            onUiStyleChange={setUiStyle}
             onUserAvatarChange={setUserAvatar}
             onUserNameChange={setUserName}
           />
@@ -1159,9 +1162,9 @@ export default function Home() {
             <>
               {/* 启动页：无边界通透顶栏 */}
               <CardHeader
-                className="rounded-none border-0 px-3 pb-2 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-5 sm:pt-4"
+                className="chat-header rounded-none border-0 px-3 pb-2 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-5 sm:pt-4"
                 style={{
-                  backgroundColor: "var(--surface-canvas)",
+                  backgroundColor: "var(--header-bg)",
                   color: "var(--header-text)",
                 }}
               >
@@ -1174,7 +1177,7 @@ export default function Home() {
                     aria-label={`切换人设，当前：${currentPersona.name}`}
                     aria-haspopup="dialog"
                     aria-expanded={personaSwitcherOpen}
-                    className="group inline-flex min-w-0 items-center gap-2 rounded-full px-3 py-1.5 text-left transition-[filter,transform] duration-150 hover:brightness-[0.97] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--input-focus-ring)] disabled:cursor-not-allowed disabled:opacity-50"
+                    className="classic-btn classic-btn-new group inline-flex min-w-0 items-center gap-2 rounded-full px-3 py-1.5 text-left transition-[filter,transform] duration-150 hover:brightness-[0.97] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--input-focus-ring)] disabled:cursor-not-allowed disabled:opacity-50"
                     style={{
                       backgroundColor: "var(--surface-subtle)",
                       color: "var(--header-text)",
@@ -1239,14 +1242,14 @@ export default function Home() {
                           type="button"
                           onClick={() => handleQuickPrompt(item.prompt)}
                           disabled={isLoading}
-                          className="flex min-w-0 flex-col items-start gap-2.5 rounded-[18px] border-0 p-4 text-left transition-[transform,filter] duration-150 hover:-translate-y-0.5 hover:brightness-[0.98] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--input-focus-ring)] disabled:cursor-not-allowed disabled:opacity-50"
+                          className="classic-prompt-card flex min-w-0 flex-col items-start gap-2.5 rounded-[18px] border-0 p-4 text-left transition-[transform,filter] duration-150 hover:-translate-y-0.5 hover:brightness-[0.98] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--input-focus-ring)] disabled:cursor-not-allowed disabled:opacity-50"
                           style={{
                             backgroundColor: `var(${item.colorVar})`,
                             color: "var(--prompt-card-text)",
                           }}
                         >
                           <span
-                            className="inline-flex h-9 w-9 items-center justify-center rounded-xl"
+                            className="classic-prompt-icon inline-flex h-9 w-9 items-center justify-center rounded-xl"
                             style={{ backgroundColor: "var(--prompt-card-icon-bg)" }}
                           >
                             <Icon
@@ -1269,10 +1272,10 @@ export default function Home() {
             <>
               {/* 对话页：柔和无缝顶栏 */}
               <CardHeader
-                className="rounded-none border-b px-3 pb-2.5 pt-[max(0.625rem,env(safe-area-inset-top))] sm:px-5 md:py-3"
+                className="chat-header rounded-none border-b px-3 pb-2.5 pt-[max(0.625rem,env(safe-area-inset-top))] sm:px-5 md:py-3"
                 style={{
                   borderColor: "var(--divider)",
-                  backgroundColor: "var(--surface-canvas)",
+                  backgroundColor: "var(--header-bg)",
                   color: "var(--header-text)",
                 }}
               >
@@ -1290,7 +1293,7 @@ export default function Home() {
                           title={`当前人设：${currentPersona.name}（点击切换）`}
                           aria-haspopup="dialog"
                           aria-expanded={personaSwitcherOpen}
-                          className="inline-flex h-9 w-9 shrink-0 touch-manipulation items-center justify-center rounded-xl transition-[filter,transform] duration-150 hover:brightness-95 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--input-focus-ring)] disabled:cursor-not-allowed disabled:opacity-50 md:any-pointer-coarse:h-10 md:any-pointer-coarse:w-10"
+                          className="classic-btn-sm inline-flex h-9 w-9 shrink-0 touch-manipulation items-center justify-center rounded-xl transition-[filter,transform] duration-150 hover:brightness-95 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--input-focus-ring)] disabled:cursor-not-allowed disabled:opacity-50 md:any-pointer-coarse:h-10 md:any-pointer-coarse:w-10"
                           style={{
                             backgroundColor: `var(${currentPersona.colorVar})`,
                           }}
@@ -1320,7 +1323,7 @@ export default function Home() {
                         className="group flex min-w-0 items-center gap-2 rounded-xl px-1.5 py-1 text-left transition-colors duration-150 hover:bg-[var(--surface-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--input-focus-ring)] disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         <span
-                          className="inline-flex shrink-0 items-center justify-center rounded-xl p-2"
+                          className="classic-prompt-icon inline-flex shrink-0 items-center justify-center rounded-xl p-2"
                           style={{
                             backgroundColor: `var(${currentPersona.colorVar})`,
                           }}
@@ -1358,7 +1361,7 @@ export default function Home() {
                     onClick={handleNewConversation}
                     disabled={isLoading}
                     className={cn(
-                      "h-9 shrink-0 gap-1.5 rounded-full px-3.5 text-xs font-semibold md:any-pointer-coarse:h-10",
+                      "classic-btn-new h-9 shrink-0 gap-1.5 rounded-full px-3.5 text-xs font-semibold md:any-pointer-coarse:h-10",
                       desktopSidebarCollapsed ? "inline-flex" : "inline-flex lg:hidden",
                     )}
                   >
@@ -1369,6 +1372,7 @@ export default function Home() {
                   <button
                     type="button"
                     data-burst={favoriteBurst || undefined}
+                    data-favorited={currentSession?.isFavorite || undefined}
                     onClick={() => {
                       if (!currentSession) return;
                       const nextIsFavorite = !currentSession.isFavorite;
@@ -1473,7 +1477,7 @@ export default function Home() {
                           role="img"
                           aria-label={message.role === "user" ? "用户头像" : "聊聊机头像"}
                           className={cn(
-                            "flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full border-0 bg-cover bg-center md:h-8 md:w-8",
+                            "classic-avatar flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full border-0 bg-cover bg-center md:h-8 md:w-8",
                             message.role === "assistant" && "md:sticky md:top-2",
                           )}
                           style={{
@@ -1518,8 +1522,8 @@ export default function Home() {
                                 cardOnly
                                   ? "chat-message-cards border-0 p-0"
                                   : message.role === "user"
-                                    ? "rounded-[20px] rounded-tr-[6px] border-0 px-4 py-2.5"
-                                    : "rounded-[20px] rounded-tl-[6px] border-0 px-4 py-3.5",
+                                    ? "classic-bubble rounded-[20px] rounded-tr-[6px] border-0 px-4 py-2.5"
+                                    : "classic-bubble rounded-[20px] rounded-tl-[6px] border-0 px-4 py-3.5",
                                 layout === "mixed" && "chat-message-wide",
                                 message.role === "assistant" && (
                                   hasEmbeddedCard
@@ -1669,7 +1673,7 @@ export default function Home() {
                             role="img"
                             aria-label={isSearching ? "联网搜索图标" : "聊聊机头像"}
                             className={cn(
-                              "relative flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full border-0 bg-cover bg-center md:h-8 md:w-8",
+                              "classic-avatar relative flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full border-0 bg-cover bg-center md:h-8 md:w-8",
                               isSearching && "status-icon-search",
                             )}
                             style={{
@@ -1691,7 +1695,7 @@ export default function Home() {
                             )}
                           </div>
                           <div
-                            className="rounded-[20px] rounded-tl-[6px] border-0 px-4 py-2.5"
+                            className="classic-bubble rounded-[20px] rounded-tl-[6px] border-0 px-4 py-2.5"
                             style={{
                               backgroundColor: isSearching
                                 ? "var(--loading-search-bg)"
@@ -1720,7 +1724,7 @@ export default function Home() {
                   <div className="mx-auto flex w-full max-w-[820px] justify-start" role="alert" aria-live="assertive">
                     <div className="flex w-full max-w-xl items-start gap-2.5">
                       <div
-                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-0"
+                        className="classic-avatar flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-0"
                         style={{
                           backgroundColor: "var(--hot-badge-bg)",
                           color: "var(--hot-badge-text)",
@@ -1729,7 +1733,7 @@ export default function Home() {
                         <AlertTriangle aria-hidden="true" className="h-4 w-4" />
                       </div>
                       <div
-                        className="relative flex-1 rounded-[20px] rounded-tl-[6px] border-0 py-3.5 pl-4 pr-11"
+                        className="classic-bubble relative flex-1 rounded-[20px] rounded-tl-[6px] border-0 py-3.5 pl-4 pr-11"
                         style={{
                           backgroundColor: "var(--accent-soft)",
                           color: "var(--foreground)",

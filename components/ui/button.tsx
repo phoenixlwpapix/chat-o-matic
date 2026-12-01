@@ -43,9 +43,14 @@ export interface ButtonProps
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant, size, asChild = false, style, ...props }, ref) => {
     const Comp = asChild ? Slot : "button";
+    const isUnstyled = variant === "ghost" || variant === "link";
     return (
       <Comp
-        className={cn(buttonVariants({ variant, size, className }))}
+        className={cn(
+          buttonVariants({ variant, size }),
+          !isUnstyled && "classic-btn",
+          className,
+        )}
         style={style}
         ref={ref}
         {...props}

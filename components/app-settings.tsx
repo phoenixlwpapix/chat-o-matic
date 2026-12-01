@@ -9,6 +9,7 @@ import {
   ChevronDown,
   Globe2,
   Languages,
+  LayoutGrid,
   Loader2,
   Palette,
   Pencil,
@@ -16,6 +17,7 @@ import {
   RotateCcw,
   Settings2,
   SlidersHorizontal,
+  Sparkles,
   UserRound,
   WifiOff,
   type LucideIcon,
@@ -25,7 +27,7 @@ import { AdvancedModelSettings } from "@/components/advanced-model-settings";
 import { ThemeSwitcher } from "@/components/theme-switcher";
 import { MAX_USER_NAME_LENGTH } from "@/lib/constants";
 import { getSearchMode, SEARCH_MODES, type SearchMode } from "@/lib/search-modes";
-import { type Theme } from "@/lib/use-theme";
+import { type Theme, type UiStyle } from "@/lib/use-theme";
 import { CHAT_FONTS, CHAT_FONT_SIZES, type ChatFont, type ChatFontSize } from "@/lib/chat-typography";
 import { cn } from "@/lib/utils";
 import { REPLY_LANGUAGES, normalizeReplyLanguage, type ReplyLanguage } from "@/lib/reply-languages";
@@ -36,12 +38,18 @@ const SEARCH_MODE_ICONS: Record<SearchMode, LucideIcon> = {
   off: WifiOff,
 };
 
+const UI_STYLE_OPTIONS: { id: UiStyle; label: string; description: string; icon: LucideIcon }[] = [
+  { id: "modern", label: "现代柔和", description: "轻盈无边界", icon: Sparkles },
+  { id: "classic", label: "经典波普", description: "波点粗描边", icon: LayoutGrid },
+];
+
 interface AppSettingsProps {
   open: boolean;
   searchMode: SearchMode;
   replyLanguage: ReplyLanguage;
   onReplyLanguageChange: (language: ReplyLanguage) => void;
   theme: Theme;
+  uiStyle: UiStyle;
   userAvatar: string | null;
   userName: string;
   chatFont: ChatFont;
@@ -51,6 +59,7 @@ interface AppSettingsProps {
   onOpenChange: (open: boolean) => void;
   onSearchModeChange: (mode: SearchMode) => void;
   onThemeChange: (theme: Theme) => void;
+  onUiStyleChange: (style: UiStyle) => void;
   onUserAvatarChange: (avatar: string | null) => void;
   onUserNameChange: (userName: string) => void;
 }
@@ -76,6 +85,7 @@ export function AppSettings({
   replyLanguage,
   onReplyLanguageChange,
   theme,
+  uiStyle,
   userAvatar,
   userName,
   chatFont,
@@ -85,6 +95,7 @@ export function AppSettings({
   onOpenChange,
   onSearchModeChange,
   onThemeChange,
+  onUiStyleChange,
   onUserAvatarChange,
   onUserNameChange,
 }: AppSettingsProps) {
@@ -232,7 +243,7 @@ export function AppSettings({
 
   return (
     <>
-      <div className="flex h-full min-w-0 flex-1 flex-col">
+      <div className="chat-shell flex h-full min-w-0 flex-1 flex-col">
         <section
           aria-labelledby="app-settings-title"
           className="flex h-full min-h-0 w-full flex-col overflow-hidden"
@@ -242,7 +253,7 @@ export function AppSettings({
           }}
         >
           <header
-            className="flex items-center justify-between gap-3 border-b px-4 pb-3.5 pt-[max(0.875rem,env(safe-area-inset-top))] md:px-6 md:py-4"
+            className="chat-header flex items-center justify-between gap-3 border-b px-4 pb-3.5 pt-[max(0.875rem,env(safe-area-inset-top))] md:px-6 md:py-4"
             style={{
               borderColor: "var(--divider)",
               backgroundColor: "var(--header-bg)",
@@ -251,7 +262,7 @@ export function AppSettings({
           >
             <div className="flex items-center gap-3">
               <span
-                className="grid h-9 w-9 place-items-center rounded-xl"
+                className="classic-prompt-icon grid h-9 w-9 place-items-center rounded-xl"
                 style={{
                   backgroundColor: "var(--accent-soft)",
                   color: "var(--accent)",
@@ -273,7 +284,7 @@ export function AppSettings({
               ref={closeButtonRef}
               type="button"
               onClick={closeDialog}
-              className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl px-3.5 text-xs font-semibold transition-[background-color,transform] duration-150 hover:brightness-95 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2"
+              className="classic-btn classic-btn-new inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl px-3.5 text-xs font-semibold transition-[background-color,transform] duration-150 hover:brightness-95 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2"
               style={{
                 backgroundColor: "var(--surface-subtle)",
                 color: "var(--foreground)",
@@ -290,7 +301,7 @@ export function AppSettings({
               {/* ── 1. 个人资料 ── */}
               <section
                 aria-labelledby="settings-profile-heading"
-                className="rounded-2xl border p-5"
+                className="classic-surface rounded-2xl border p-5"
                 style={SECTION_CARD_STYLE}
               >
                 <div className="mb-3.5 flex items-center justify-between gap-2">
@@ -521,7 +532,7 @@ export function AppSettings({
               {/* ── 2. 对话偏好（联网模式 + 回复语言） ── */}
               <section
                 aria-labelledby="settings-chat-heading"
-                className="rounded-2xl border p-5"
+                className="classic-surface rounded-2xl border p-5"
                 style={SECTION_CARD_STYLE}
               >
                 <h3 id="settings-chat-heading" className="mb-3.5 flex items-center gap-2 text-sm font-semibold">
@@ -545,7 +556,7 @@ export function AppSettings({
                             type="button"
                             onClick={() => onSearchModeChange(mode.id)}
                             aria-pressed={isActive}
-                            className="flex h-10 items-center justify-center gap-1.5 rounded-xl px-2 transition-[background-color,border-color,color,transform] duration-150 hover:brightness-98 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2"
+                            className="classic-segmented flex h-10 items-center justify-center gap-1.5 rounded-xl px-2 transition-[background-color,border-color,color,transform] duration-150 hover:brightness-98 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2"
                             style={getSegmentedStyle(isActive)}
                           >
                             <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -603,7 +614,7 @@ export function AppSettings({
               {/* ── 3. 外观与阅读 ── */}
               <section
                 aria-labelledby="settings-appearance-heading"
-                className="rounded-2xl border p-5"
+                className="classic-surface rounded-2xl border p-5"
                 style={SECTION_CARD_STYLE}
               >
                 <h3 id="settings-appearance-heading" className="mb-3.5 flex items-center gap-2 text-sm font-semibold">
@@ -614,9 +625,53 @@ export function AppSettings({
                 <div className="space-y-4">
                   <fieldset>
                     <legend className="mb-2 text-xs font-medium" style={{ color: "var(--settings-option-muted)" }}>
+                      界面风格
+                    </legend>
+                    <div className="grid grid-cols-2 gap-2">
+                      {UI_STYLE_OPTIONS.map((option) => {
+                        const Icon = option.icon;
+                        const isActive = uiStyle === option.id;
+                        return (
+                          <button
+                            key={option.id}
+                            type="button"
+                            aria-pressed={isActive}
+                            onClick={() => onUiStyleChange(option.id)}
+                            className="classic-segmented flex min-h-12 items-center gap-2.5 rounded-xl px-3 py-2 text-left transition-[background-color,border-color,color,transform] duration-150 hover:brightness-98 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2"
+                            style={getSegmentedStyle(isActive)}
+                          >
+                            <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                            <span className="min-w-0">
+                              <span className="block truncate text-xs font-semibold leading-tight">
+                                {option.label}
+                              </span>
+                              <span
+                                className="mt-0.5 block truncate text-[11px] font-medium leading-tight"
+                                style={{
+                                  color: isActive
+                                    ? "var(--settings-selected-muted)"
+                                    : "var(--settings-option-muted)",
+                                }}
+                              >
+                                {option.description}
+                              </span>
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </fieldset>
+
+                  <fieldset>
+                    <legend className="mb-2 text-xs font-medium" style={{ color: "var(--settings-option-muted)" }}>
                       主题配色
                     </legend>
-                    <ThemeSwitcher theme={theme} setTheme={onThemeChange} variant="inline" />
+                    <ThemeSwitcher
+                      theme={theme}
+                      setTheme={onThemeChange}
+                      uiStyle={uiStyle}
+                      variant="inline"
+                    />
                   </fieldset>
 
                   <div
@@ -636,7 +691,7 @@ export function AppSettings({
                               type="button"
                               aria-pressed={isActive}
                               onClick={() => onChatFontChange(font)}
-                              className="h-10 rounded-xl px-1.5 text-xs font-semibold transition-[background-color,border-color,color,transform] duration-150 hover:brightness-98 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2"
+                              className="classic-segmented h-10 rounded-xl px-1.5 text-xs font-semibold transition-[background-color,border-color,color,transform] duration-150 hover:brightness-98 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2"
                               style={{
                                 fontFamily: CHAT_FONTS[font].family,
                                 ...getSegmentedStyle(isActive),
@@ -662,7 +717,7 @@ export function AppSettings({
                               type="button"
                               aria-pressed={isActive}
                               onClick={() => onChatFontSizeChange(size)}
-                              className="h-10 rounded-xl px-1.5 text-xs font-semibold transition-[background-color,border-color,color,transform] duration-150 hover:brightness-98 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2"
+                              className="classic-segmented h-10 rounded-xl px-1.5 text-xs font-semibold transition-[background-color,border-color,color,transform] duration-150 hover:brightness-98 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2"
                               style={getSegmentedStyle(isActive)}
                             >
                               {size}
@@ -674,7 +729,7 @@ export function AppSettings({
                   </div>
 
                   <div
-                    className="rounded-2xl px-4 py-3"
+                    className="classic-bubble rounded-2xl px-4 py-3"
                     style={{
                       backgroundColor: "var(--ai-bubble-bg)",
                       color: "var(--ai-bubble-text)",

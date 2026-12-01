@@ -93,7 +93,7 @@ function ChartCard({ chart }: { chart: ChartSpec }) {
   const displayedChart = { ...chart, type };
   const layout = getChartLayout(displayedChart);
 
-  return <section className="not-prose my-4 w-full min-w-0 overflow-hidden rounded-[18px] border border-[var(--divider)] bg-[var(--surface-elevated)] text-[var(--ai-bubble-text)]" aria-label={chart.title} style={{ maxWidth: layout.cardMaxWidth, boxShadow: "0 2px 10px -4px rgba(var(--shadow-color), 0.06)" }}>
+  return <section className="classic-surface not-prose my-4 w-full min-w-0 overflow-hidden rounded-[18px] border border-[var(--divider)] bg-[var(--surface-elevated)] text-[var(--ai-bubble-text)]" aria-label={chart.title} style={{ maxWidth: layout.cardMaxWidth, boxShadow: "0 2px 10px -4px rgba(var(--shadow-color), 0.06)" }}>
     <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--divider)] px-4 py-3">
       <div className="flex min-w-0 flex-1 items-start gap-2"><BarChart3 aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]" /><span className="break-words text-sm font-semibold">{chart.title}</span></div>
       {chart.type !== "donut" ? <div role="group" aria-label="图表类型" className="flex shrink-0 items-center gap-0.5 rounded-xl bg-[var(--surface-subtle)] p-0.5">

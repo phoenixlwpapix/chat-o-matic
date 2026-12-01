@@ -418,6 +418,394 @@
   --tw-prose-pre-code: #d4e4de;
 }
 
+/* ── Classic Pop-Art UI Style: Sunflower (向日葵) ── */
+[data-ui-style="classic"],
+[data-ui-style="classic"][data-theme="sunflower"] {
+  --page-bg: #f0f0f0;
+  --page-dot: #000000;
+  --sidebar-bg: #ffffff;
+  --sidebar-hover: #fef9c3;
+  --sidebar-active-bg: #fde047;
+  --sidebar-active-text: #000000;
+  --surface-canvas: #ffffff;
+  --surface-elevated: #ffffff;
+  --surface-subtle: #f9fafb;
+  --divider: #000000;
+  --blob-bg: #fef08a;
+  --mascot-shell: #ffffff;
+  --mascot-shade: #fef9c3;
+  --mascot-face: #111111;
+  --mascot-ear: #facc15;
+  --mascot-eye: #ffffff;
+  --mascot-cheek: #f472b6;
+
+  --accent: #d97706;
+  --accent-hover: #b45309;
+  --accent-text: #ffffff;
+  --accent-soft: #fff3bf;
+
+  --header-bg: #fde047;
+  --header-text: #000000;
+  --header-subtitle: rgba(0, 0, 0, 0.65);
+  --header-tag-bg: #000000;
+  --header-tag-text: #ffffff;
+
+  --border-color: #000000;
+  --shadow-color: 0, 0, 0;
+  --shadow-soft: 4px 4px 0 0 rgba(0, 0, 0, 1);
+  --shadow-modal: 6px 6px 0 0 rgba(0, 0, 0, 1);
+  --composer-ring: rgba(0, 0, 0, 0.14);
+
+  --card-bg: #ffffff;
+  --card-content-bg: #ffffff;
+  --card-footer-bg: #f9fafb;
+
+  --user-avatar-bg: #60a5fa;
+  --user-bubble-bg: #dbeafe;
+  --user-bubble-text: #1e3a5f;
+
+  --ai-avatar-bg: #f87171;
+  --ai-bubble-bg: #ffffff;
+  --ai-bubble-text: #000000;
+
+  --input-bg: #ffffff;
+  --input-border: #000000;
+  --input-text: #000000;
+  --input-placeholder: #6b7280;
+  --input-focus-ring: #000000;
+  --tool-bg: #f3f4f6;
+  --tool-text: #111827;
+
+  --scrollbar-track: #f3f4f6;
+  --scrollbar-thumb: #fde047;
+  --scrollbar-thumb-hover: #facc15;
+
+  --loading-bg: #f3f4f6;
+  --loading-search-bg: #eff6ff;
+  --loading-search-avatar: #60a5fa;
+
+  --qp-1: #c084fc;
+  --qp-2: #fb923c;
+  --qp-3: #4ade80;
+  --qp-4: #f472b6;
+  --qp-1-icon: #7e22ce;
+  --qp-2-icon: #c2410c;
+  --qp-3-icon: #15803d;
+  --qp-4-icon: #be185d;
+
+  --hot-badge-bg: #ef4444;
+  --hot-badge-text: #ffffff;
+  --sparkle-color: #facc15;
+
+  --inline-code-bg: #e5e7eb;
+  --inline-code-text: #db2777;
+  --inline-code-border: #d1d5db;
+
+  --fb-helpful-bg: #4ade80;
+  --fb-unclear-bg: #fb923c;
+  --fb-inactive-bg: #ffffff;
+  --fb-inactive-text: #374151;
+  --fb-inactive-border: #d1d5db;
+  --quiz-correct-bg: #dcfce7;
+  --quiz-correct-text: #14532d;
+
+  --source-bg: #eff6ff;
+  --source-text: #1d4ed8;
+  --source-border: #bfdbfe;
+  --source-hover-bg: #dbeafe;
+  --source-hover-border: #93c5fd;
+
+  --btn-image-bg: #c084fc;
+  --btn-image-hover: #a855f7;
+  --btn-voice-bg: #22d3ee;
+  --btn-voice-hover: #06b6d4;
+  --btn-send-bg: #4ade80;
+  --btn-send-hover: #22c55e;
+  --btn-new-bg: #ffffff;
+  --btn-new-hover: #fce7f3;
+  --btn-new-text: #000000;
+
+  --settings-panel-bg: #ffffff;
+  --settings-option-bg: #fffdf2;
+  --settings-option-text: #171717;
+  --settings-option-muted: #52525b;
+  --settings-selected-bg: #fff3bf;
+  --settings-selected-border: #ca8a04;
+  --settings-selected-text: #422006;
+  --settings-selected-muted: #713f12;
+  --settings-selected-badge-bg: #facc15;
+  --settings-selected-badge-text: #171717;
+
+  --logo-bg: #000000;
+  --logo-icon: #fde047;
+  --logo-shadow: rgba(255, 255, 255, 1);
+  --foreground: #171717;
+  --background: #ffffff;
+  --prompt-card-text: #000000;
+  --prompt-card-icon-bg: #ffffff;
+  --btn-action-text: #000000;
+}
+
+/* ── Classic Pop-Art UI Style: Ocean (深海) ── */
+[data-ui-style="classic"][data-theme="ocean"] {
+  --page-bg: #06131f;
+  --page-dot: #173047;
+  --sidebar-bg: #0b1b2a;
+  --sidebar-hover: #132e43;
+  --sidebar-active-bg: #16495b;
+  --sidebar-active-text: #eefbff;
+  --surface-canvas: #10263a;
+  --surface-elevated: #132e43;
+  --surface-subtle: #0d2233;
+  --divider: #28506a;
+  --blob-bg: #16495b;
+  --mascot-shell: #17344a;
+  --mascot-shade: #0d2233;
+  --mascot-face: #04111c;
+  --mascot-ear: #5bd9e8;
+  --mascot-eye: #80edcc;
+  --mascot-cheek: #ffb86b;
+
+  --accent: #5bd9e8;
+  --accent-hover: #3fb9cb;
+  --accent-text: #07202c;
+  --accent-soft: #16495b;
+
+  --header-bg: #5bd9e8;
+  --header-text: #07202c;
+  --header-subtitle: rgba(7, 32, 44, 0.72);
+  --header-tag-bg: #0c3443;
+  --header-tag-text: #d8f7fb;
+
+  --border-color: #020c14;
+  --shadow-color: 2, 12, 20;
+  --shadow-soft: 4px 4px 0 0 rgba(2, 12, 20, 1);
+  --shadow-modal: 6px 6px 0 0 rgba(2, 12, 20, 1);
+  --composer-ring: rgba(91, 217, 232, 0.25);
+
+  --card-bg: #0b1b2a;
+  --card-content-bg: #10263a;
+  --card-footer-bg: #091927;
+
+  --user-avatar-bg: #5bd9e8;
+  --user-bubble-bg: #b9edf2;
+  --user-bubble-text: #09202d;
+
+  --ai-avatar-bg: #80edcc;
+  --ai-bubble-bg: #17344a;
+  --ai-bubble-text: #eefbff;
+
+  --input-bg: #132e43;
+  --input-border: #020c14;
+  --input-text: #eefbff;
+  --input-placeholder: #86a9b9;
+  --input-focus-ring: #5bd9e8;
+  --tool-bg: #163b54;
+  --tool-text: #d6f4fa;
+
+  --scrollbar-track: #0b1b2a;
+  --scrollbar-thumb: #3fb9cb;
+  --scrollbar-thumb-hover: #5bd9e8;
+
+  --loading-bg: #17344a;
+  --loading-search-bg: #123c4d;
+  --loading-search-avatar: #80edcc;
+
+  --qp-1: #5bd9e8;
+  --qp-2: #9bd8ea;
+  --qp-3: #80edcc;
+  --qp-4: #b8c4ff;
+  --qp-1-icon: #0e7490;
+  --qp-2-icon: #0369a1;
+  --qp-3-icon: #047857;
+  --qp-4-icon: #4338ca;
+
+  --hot-badge-bg: #ffb86b;
+  --hot-badge-text: #241405;
+  --sparkle-color: #5bd9e8;
+
+  --inline-code-bg: #0d2233;
+  --inline-code-text: #80edcc;
+  --inline-code-border: #28506a;
+
+  --fb-helpful-bg: #80edcc;
+  --fb-unclear-bg: #ffb86b;
+  --fb-inactive-bg: #132e43;
+  --fb-inactive-text: #c8e6ef;
+  --fb-inactive-border: #28506a;
+  --quiz-correct-bg: #123c3a;
+  --quiz-correct-text: #80edcc;
+
+  --source-bg: #102f43;
+  --source-text: #71e4ef;
+  --source-border: #285e72;
+  --source-hover-bg: #16425a;
+  --source-hover-border: #5bd9e8;
+
+  --btn-image-bg: #a8b8ff;
+  --btn-image-hover: #92a4f0;
+  --btn-voice-bg: #5bd9e8;
+  --btn-voice-hover: #3fb9cb;
+  --btn-send-bg: #80edcc;
+  --btn-send-hover: #5fd7b9;
+  --btn-new-bg: #132e43;
+  --btn-new-hover: #1a3c55;
+  --btn-new-text: #d6f4fa;
+
+  --settings-panel-bg: #10263a;
+  --settings-option-bg: #132e43;
+  --settings-option-text: #eefbff;
+  --settings-option-muted: #abcbd7;
+  --settings-selected-bg: #16495b;
+  --settings-selected-border: #5bd9e8;
+  --settings-selected-text: #f2fdff;
+  --settings-selected-muted: #c5f3f7;
+  --settings-selected-badge-bg: #5bd9e8;
+  --settings-selected-badge-text: #08303d;
+
+  --logo-bg: #020c14;
+  --logo-icon: #5bd9e8;
+  --logo-shadow: rgba(91, 217, 232, 0.28);
+  --foreground: #eefbff;
+  --background: #06131f;
+  --prompt-card-text: #071923;
+  --prompt-card-icon-bg: #f1fcff;
+  --btn-action-text: #071923;
+}
+
+[data-ui-style="classic"][data-theme="ocean"] .prose {
+  --tw-prose-code: #80edcc;
+  --tw-prose-pre-bg: #071522;
+  --tw-prose-pre-code: #c8e6ef;
+}
+
+/* ── Classic Pop-Art UI Style: Peach (蜜桃) ── */
+[data-ui-style="classic"][data-theme="peach"] {
+  --page-bg: #fec7d7;
+  --page-dot: #f5b0c3;
+  --sidebar-bg: #f9f8fc;
+  --sidebar-hover: #eee9fb;
+  --sidebar-active-bg: #d9d4e7;
+  --sidebar-active-text: #0e172c;
+  --surface-canvas: #f9f8fc;
+  --surface-elevated: #fffffe;
+  --surface-subtle: #eee9fb;
+  --divider: #0e172c;
+  --blob-bg: #fec7d7;
+  --mascot-shell: #fffffe;
+  --mascot-shade: #eee9fb;
+  --mascot-face: #0e172c;
+  --mascot-ear: #a786df;
+  --mascot-eye: #fffffe;
+  --mascot-cheek: #f472b6;
+
+  --accent: #7c5ac7;
+  --accent-hover: #6948b3;
+  --accent-text: #fffffe;
+  --accent-soft: #eee9fb;
+
+  --header-bg: #fffffe;
+  --header-text: #0e172c;
+  --header-subtitle: rgba(14, 23, 44, 0.7);
+  --header-tag-bg: #a786df;
+  --header-tag-text: #fffffe;
+
+  --border-color: #0e172c;
+  --shadow-color: 14, 23, 44;
+  --shadow-soft: 4px 4px 0 0 rgba(14, 23, 44, 1);
+  --shadow-modal: 6px 6px 0 0 rgba(14, 23, 44, 1);
+  --composer-ring: rgba(167, 134, 223, 0.28);
+
+  --card-bg: #f9f8fc;
+  --card-content-bg: #f9f8fc;
+  --card-footer-bg: #d9d4e7;
+
+  --user-avatar-bg: #a786df;
+  --user-bubble-bg: #d9d4e7;
+  --user-bubble-text: #0e172c;
+
+  --ai-avatar-bg: #0e172c;
+  --ai-bubble-bg: #fffffe;
+  --ai-bubble-text: #0e172c;
+
+  --input-bg: #fffffe;
+  --input-border: #0e172c;
+  --input-text: #0e172c;
+  --input-placeholder: #787e9b;
+  --input-focus-ring: #a786df;
+  --tool-bg: #eee9fb;
+  --tool-text: #2f2355;
+
+  --scrollbar-track: #d9d4e7;
+  --scrollbar-thumb: #a786df;
+  --scrollbar-thumb-hover: #8b6cc4;
+
+  --loading-bg: #d9d4e7;
+  --loading-search-bg: #fec7d7;
+  --loading-search-avatar: #a786df;
+
+  --qp-1: #fec7d7;
+  --qp-2: #d9d4e7;
+  --qp-3: #a786df;
+  --qp-4: #f9f8fc;
+  --qp-1-icon: #be185d;
+  --qp-2-icon: #5b21b6;
+  --qp-3-icon: #4c1d95;
+  --qp-4-icon: #0e172c;
+
+  --hot-badge-bg: #a786df;
+  --hot-badge-text: #fffffe;
+  --sparkle-color: #a786df;
+
+  --inline-code-bg: #d9d4e7;
+  --inline-code-text: #0e172c;
+  --inline-code-border: #c4bdd8;
+
+  --fb-helpful-bg: #a786df;
+  --fb-unclear-bg: #fec7d7;
+  --fb-inactive-bg: #f9f8fc;
+  --fb-inactive-text: #0e172c;
+  --fb-inactive-border: #d9d4e7;
+  --quiz-correct-bg: #e9e2f8;
+  --quiz-correct-text: #2f2355;
+
+  --source-bg: #d9d4e7;
+  --source-text: #0e172c;
+  --source-border: #c4bdd8;
+  --source-hover-bg: #c4bdd8;
+  --source-hover-border: #a786df;
+
+  --btn-image-bg: #a786df;
+  --btn-image-hover: #8b6cc4;
+  --btn-voice-bg: #a786df;
+  --btn-voice-hover: #8b6cc4;
+  --btn-send-bg: #a786df;
+  --btn-send-hover: #8b6cc4;
+  --btn-new-bg: #f9f8fc;
+  --btn-new-hover: #d9d4e7;
+  --btn-new-text: #0e172c;
+
+  --settings-panel-bg: #f9f8fc;
+  --settings-option-bg: #fffffe;
+  --settings-option-text: #0e172c;
+  --settings-option-muted: #596275;
+  --settings-selected-bg: #eee9fb;
+  --settings-selected-border: #7c5ac7;
+  --settings-selected-text: #2f2355;
+  --settings-selected-muted: #57437e;
+  --settings-selected-badge-bg: #a786df;
+  --settings-selected-badge-text: #fffffe;
+
+  --logo-bg: #a786df;
+  --logo-icon: #fffffe;
+  --logo-shadow: rgba(167, 134, 223, 0.4);
+  --foreground: #0e172c;
+  --background: #fec7d7;
+  --prompt-card-text: #0e172c;
+  --prompt-card-icon-bg: #fffffe;
+  --btn-action-text: #fffffe;
+}
+
 /* ── Tailwind theme bridge ── */
 @theme inline {
   --color-background: var(--background);
@@ -803,4 +1191,211 @@ body {
 
 ::-webkit-scrollbar-corner {
   background: transparent;
+}
+
+/* ── Classic Pop-Art / Neo-Brutalist UI Style Overrides ── */
+[data-ui-style="classic"] body,
+[data-ui-style="classic"] .chat-app-root {
+  background-color: var(--page-bg);
+  background-image: radial-gradient(var(--page-dot) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+[data-ui-style="classic"] #chat-sidebar {
+  border-right: 2px solid var(--border-color);
+}
+
+[data-ui-style="classic"] .chat-header {
+  border-bottom: 2px solid var(--border-color);
+}
+
+[data-ui-style="classic"] .chat-composer {
+  border: 2px solid var(--border-color);
+  border-radius: 0.875rem;
+  box-shadow: 4px 4px 0 0 rgba(var(--shadow-color), 1);
+}
+
+[data-ui-style="classic"] .chat-composer:focus-within {
+  box-shadow: 2px 2px 0 0 rgba(var(--shadow-color), 1), 0 0 0 2px var(--input-focus-ring);
+}
+
+[data-ui-style="classic"] .classic-btn {
+  border: 2px solid var(--border-color);
+  border-radius: 0.625rem;
+  box-shadow: 3px 3px 0 0 rgba(var(--shadow-color), 1);
+  font-weight: 800;
+}
+
+[data-ui-style="classic"] .classic-btn:not(:disabled):hover {
+  transform: translateY(-1px);
+}
+
+[data-ui-style="classic"] .classic-btn:not(:disabled):active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 0 rgba(var(--shadow-color), 1);
+}
+
+[data-ui-style="classic"] .classic-btn-sm {
+  border: 2px solid var(--border-color);
+  border-radius: 0.625rem;
+  box-shadow: 2px 2px 0 0 rgba(var(--shadow-color), 1);
+  font-weight: 800;
+}
+
+[data-ui-style="classic"] .classic-btn-sm:not(:disabled):active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 0 rgba(var(--shadow-color), 1);
+}
+
+[data-ui-style="classic"] .classic-btn-new {
+  background-color: var(--btn-new-bg);
+  color: var(--btn-new-text);
+}
+
+[data-ui-style="classic"] .classic-btn-new:not(:disabled):hover {
+  background-color: var(--btn-new-hover);
+}
+
+[data-ui-style="classic"] .classic-btn-image:not(:disabled) {
+  background-color: var(--btn-image-bg) !important;
+  color: var(--btn-action-text) !important;
+}
+
+[data-ui-style="classic"] .classic-btn-voice:not(:disabled):not([data-listening="true"]) {
+  background-color: var(--btn-voice-bg) !important;
+  color: var(--btn-action-text) !important;
+}
+
+[data-ui-style="classic"] .classic-btn-send:not(:disabled) {
+  background-color: var(--btn-send-bg) !important;
+  color: var(--btn-action-text) !important;
+}
+
+[data-ui-style="classic"] .favorite-btn {
+  border: 2px solid var(--border-color);
+  border-radius: 0.625rem;
+  box-shadow: 3px 3px 0 0 rgba(var(--shadow-color), 1);
+  background-color: var(--btn-new-bg) !important;
+  color: var(--btn-new-text) !important;
+  font-weight: 800;
+}
+
+[data-ui-style="classic"] .favorite-btn[data-favorited="true"] {
+  background-color: var(--qp-2) !important;
+  color: var(--prompt-card-text) !important;
+}
+
+[data-ui-style="classic"] .favorite-btn:not(:disabled):hover {
+  transform: translateY(-1px);
+}
+
+[data-ui-style="classic"] .favorite-btn:not(:disabled):active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 0 rgba(var(--shadow-color), 1);
+}
+
+[data-ui-style="classic"] .classic-prompt-card {
+  border: 2px solid var(--border-color);
+  border-radius: 0.75rem;
+  box-shadow: 3px 3px 0 0 rgba(var(--shadow-color), 1);
+}
+
+[data-ui-style="classic"] .classic-prompt-card:not(:disabled):active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 0 rgba(var(--shadow-color), 1);
+}
+
+[data-ui-style="classic"] .classic-prompt-icon {
+  border: 2px solid var(--border-color);
+  border-radius: 0.5rem;
+}
+
+[data-ui-style="classic"] .classic-avatar {
+  border: 2px solid var(--border-color);
+  box-shadow: 2px 2px 0 0 rgba(var(--shadow-color), 1);
+}
+
+[data-ui-style="classic"] .classic-bubble {
+  border: 2px solid var(--border-color);
+  border-radius: 0.75rem;
+  box-shadow: 3px 3px 0 0 rgba(var(--shadow-color), 1);
+}
+
+[data-ui-style="classic"] .classic-surface {
+  border: 2px solid var(--border-color) !important;
+  border-radius: 0.75rem;
+  box-shadow: 4px 4px 0 0 rgba(var(--shadow-color), 1) !important;
+}
+
+[data-ui-style="classic"] .classic-input-wrap {
+  border: 2px solid var(--border-color) !important;
+  border-radius: 0.625rem;
+  box-shadow: 2px 2px 0 0 rgba(var(--shadow-color), 1);
+}
+
+[data-ui-style="classic"] .classic-segmented {
+  border-width: 2px !important;
+  border-radius: 0.625rem;
+  font-weight: 800;
+}
+
+[data-ui-style="classic"] .classic-segmented[aria-pressed="true"] {
+  box-shadow: 2px 2px 0 0 var(--settings-selected-border);
+}
+
+[data-ui-style="classic"] .classic-segmented[aria-pressed="false"] {
+  border-color: var(--fb-inactive-border) !important;
+}
+
+[data-ui-style="classic"] .history-row[data-active="true"] {
+  border: 2px solid var(--border-color);
+  border-radius: 0.625rem;
+  box-shadow: 2px 2px 0 0 rgba(var(--shadow-color), 1);
+}
+
+[data-ui-style="classic"] .markdown-content ol > li::before {
+  color: var(--header-text);
+  font-weight: 900;
+  background: var(--header-bg);
+  border: 2px solid var(--border-color);
+  border-radius: 0.45rem;
+  box-shadow: 2px 2px 0 rgba(var(--shadow-color), 1);
+}
+
+[data-ui-style="classic"] .markdown-content ol > li::after {
+  width: 2px;
+  background: var(--fb-inactive-border);
+}
+
+@media (min-width: 768px) {
+  [data-ui-style="classic"] .chat-layout-frame {
+    padding: 0.75rem;
+    gap: 0.75rem;
+  }
+
+  [data-ui-style="classic"] .chat-shell {
+    border: 2px solid var(--border-color);
+    border-radius: 0.75rem;
+    box-shadow: 8px 8px 0 0 rgba(var(--shadow-color), 1) !important;
+    overflow: hidden;
+  }
+}
+
+@media (min-width: 1024px) {
+  [data-ui-style="classic"] #chat-sidebar {
+    border: 2px solid var(--border-color);
+    border-radius: 0.75rem;
+    box-shadow: 6px 6px 0 0 rgba(var(--shadow-color), 1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-ui-style="classic"] .classic-btn:not(:disabled):hover,
+  [data-ui-style="classic"] .classic-btn:not(:disabled):active,
+  [data-ui-style="classic"] .classic-btn-sm:not(:disabled):active,
+  [data-ui-style="classic"] .favorite-btn:not(:disabled):hover,
+  [data-ui-style="classic"] .favorite-btn:not(:disabled):active,
+  [data-ui-style="classic"] .classic-prompt-card:not(:disabled):active {
+    transform: none;
+  }
 }

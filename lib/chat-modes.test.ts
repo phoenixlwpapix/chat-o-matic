@@ -6,6 +6,7 @@ import {
   buildSearchPrompt,
   isSearchEnabled,
 } from "./search-modes";
+import { normalizeUiStyle } from "./use-theme";
 
 describe("chat mode prompts", () => {
   it("adds the chosen reply language after persona and feature instructions", () => {
@@ -137,5 +138,12 @@ describe("chat preferences", () => {
       normalizeChatPreferences({ userAvatar: "https://example.com/avatar.jpg" })
         .userAvatar,
     ).toBeNull();
+  });
+
+  it("normalizes UI style values safely with modern default", () => {
+    expect(normalizeUiStyle("classic")).toBe("classic");
+    expect(normalizeUiStyle("modern")).toBe("modern");
+    expect(normalizeUiStyle(null)).toBe("modern");
+    expect(normalizeUiStyle("unknown")).toBe("modern");
   });
 });

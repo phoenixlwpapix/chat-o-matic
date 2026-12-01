@@ -2,10 +2,10 @@
 
 import { useState, useRef, useEffect } from "react";
 import { Palette } from "lucide-react";
-import { THEMES, type Theme } from "@/lib/use-theme";
+import { THEMES, type Theme, type UiStyle } from "@/lib/use-theme";
 import { cn } from "@/lib/utils";
 
-const THEME_META: Record<Theme, { label: string; colors: [string, string, string] }> = {
+const MODERN_THEME_META: Record<Theme, { label: string; colors: [string, string, string] }> = {
   sunflower: {
     label: "薄荷珊瑚",
     colors: ["#edf4f0", "#e86f4c", "#1c2623"],
@@ -20,15 +20,33 @@ const THEME_META: Record<Theme, { label: string; colors: [string, string, string
   },
 };
 
+const CLASSIC_THEME_META: Record<Theme, { label: string; colors: [string, string, string] }> = {
+  sunflower: {
+    label: "向日葵",
+    colors: ["#fde047", "#60a5fa", "#f87171"],
+  },
+  ocean: {
+    label: "深海",
+    colors: ["#22d3ee", "#232946", "#b8c1ec"],
+  },
+  peach: {
+    label: "蜜桃",
+    colors: ["#fec7d7", "#fffffe", "#a786df"],
+  },
+};
+
 export function ThemeSwitcher({
   theme,
   setTheme,
+  uiStyle = "modern",
   variant = "dropdown",
 }: {
   theme: Theme;
   setTheme: (t: Theme) => void;
+  uiStyle?: UiStyle;
   variant?: "dropdown" | "inline";
 }) {
+  const themeMeta = uiStyle === "classic" ? CLASSIC_THEME_META : MODERN_THEME_META;
   const [open, setOpen] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
 
@@ -54,7 +72,7 @@ export function ThemeSwitcher({
     return (
       <div className="grid grid-cols-3 gap-2">
         {THEMES.map((t) => {
-          const meta = THEME_META[t];
+          const meta = themeMeta[t];
           const isActive = t === theme;
           return (
             <button
@@ -62,7 +80,7 @@ export function ThemeSwitcher({
               type="button"
               aria-pressed={isActive}
               onClick={() => setTheme(t)}
-              className="flex h-11 items-center justify-center gap-2 rounded-xl px-2.5 transition-[background-color,border-color,color,transform] duration-150 hover:brightness-98 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2"
+              className="classic-segmented flex h-11 items-center justify-center gap-2 rounded-xl px-2.5 transition-[background-color,border-color,color,transform] duration-150 hover:brightness-98 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2"
               style={{
                 borderWidth: "1.5px",
                 borderStyle: "solid",
@@ -129,7 +147,7 @@ export function ThemeSwitcher({
           </p>
           <div className="flex gap-2">
             {THEMES.map((t) => {
-              const meta = THEME_META[t];
+              const meta = themeMeta[t];
               const isActive = t === theme;
               return (
                 <button

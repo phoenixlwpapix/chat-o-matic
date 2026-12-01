@@ -90,7 +90,7 @@ export function ChatQuiz({ raw, pending, quizKey, legacyQuizKey, answers, disabl
   const completed = items.filter((_, index) => selections[index]?.length).length;
   const submitted = Boolean(stored);
   const correctCount = submitted ? items.filter((item, index) => isCorrectAnswer(item, selections[index] ?? [])).length : 0;
-  return <section className="not-prose my-4 min-w-0 overflow-hidden rounded-[18px] border border-[var(--divider)] bg-[var(--surface-elevated)] text-[var(--ai-bubble-text)]" aria-labelledby={titleId} style={{ boxShadow: "0 2px 10px -4px rgba(var(--shadow-color), 0.06)" }}>
+  return <section className="classic-surface not-prose my-4 min-w-0 overflow-hidden rounded-[18px] border border-[var(--divider)] bg-[var(--surface-elevated)] text-[var(--ai-bubble-text)]" aria-labelledby={titleId} style={{ boxShadow: "0 2px 10px -4px rgba(var(--shadow-color), 0.06)" }}>
     <header className="flex items-center justify-between gap-2 border-b border-[var(--divider)] px-4 py-3">
       <span id={titleId} className="inline-flex items-center gap-2 text-sm font-semibold"><BookOpenCheck aria-hidden="true" className="h-4 w-4 shrink-0 text-[var(--accent)]" />{grouped ? card.type === "cloze" ? "完形填空" : "阅读理解" : "随堂一题"}</span>
       <span className="rounded-full bg-[var(--header-tag-bg)] px-2.5 py-0.5 text-xs font-semibold text-[var(--header-tag-text)]">{grouped ? `共 ${items.length} 题` : card.type === "multiple" ? "多选题" : card.type === "boolean" ? "判断题" : "单选题"}</span>
