@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PERSONAS } from "./personas";
-import { getLocalizedOpening } from "./persona-localization";
+import { getGmt8Hour, getLocalizedOpening, getWelcomeGreeting } from "./persona-localization";
 import { REPLY_LANGUAGE_IDS } from "./reply-languages";
 
 describe("localized persona openings", () => {
@@ -45,5 +45,19 @@ describe("localized persona openings", () => {
     expect(getLocalizedOpening(persona, "en").quickPrompts[0].prompt).toMatch(/^I want to understand/);
     expect(getLocalizedOpening(persona, "auto").quickPrompts[0].label).toBe("讲懂概念");
     expect(persona.quickPrompts?.[0].prompt).toMatch(/^我想弄懂/);
+  });
+
+  it("builds time-of-day welcome greetings with optional userName and localization", () => {
+    expect(getWelcomeGreeting({ hour: 8, userName: "阿荒", seed: 0 })).toBe("早上好，阿荒");
+    expect(getWelcomeGreeting({ hour: 12, userName: "阿荒", seed: 0 })).toBe("中午好，阿荒");
+    expect(getWelcomeGreeting({ hour: 15, userName: "阿荒", seed: 0 })).toBe("下午好，阿荒");
+    expect(getWelcomeGreeting({ hour: 20, userName: "阿荒", seed: 0 })).toBe("晚上好，阿荒");
+    expect(getWelcomeGreeting({ hour: 1, userName: "阿荒", seed: 0 })).toBe("夜深了，阿荒，早点休息哦");
+    expect(getWelcomeGreeting({ hour: 8, userName: "", seed: 0 })).toBe("早上好");
+    expect(getWelcomeGreeting({ hour: null, userName: "阿荒" })).toBe("你好，阿荒");
+    expect(getWelcomeGreeting({ hour: 9, userName: "Alex", language: "en" })).toBe("Good morning, Alex");
+    expect(getWelcomeGreeting({ hour: 20, language: "ja" })).toBe("こんばんは");
+    expect(getGmt8Hour(new Date("2026-12-01T00:00:00Z"))).toBe(8);
+    expect(getGmt8Hour(new Date("2026-12-01T18:30:00Z"))).toBe(2);
   });
 });

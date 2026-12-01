@@ -187,6 +187,138 @@ const OPENING_COPY: Record<TranslatedLanguage, { intro: string; inputHint: strin
   } },
 };
 
+type GreetingPeriod = "morning" | "noon" | "afternoon" | "evening" | "lateNight";
+
+type GreetingTemplates = Record<
+  GreetingPeriod | "default",
+  { withName: readonly string[]; withoutName: readonly string[] }
+>;
+
+const ZH_CN_GREETINGS: GreetingTemplates = {
+  morning: {
+    withName: ["早上好，{name}", "早安，{name}", "{name}，新的一天开始啦"],
+    withoutName: ["早上好", "早安，今天想探索点什么？", "新的一天，一起出发吧"],
+  },
+  noon: {
+    withName: ["中午好，{name}", "嗨，{name}，中午好", "{name}，午间轻松聊会儿？"],
+    withoutName: ["中午好", "嗨，中午好", "午间好，聊点轻松的？"],
+  },
+  afternoon: {
+    withName: ["下午好，{name}", "嗨，{name}，下午好", "{name}，下午有什么新想法？"],
+    withoutName: ["下午好", "嗨，下午好", "下午好，一起探索点新鲜事"],
+  },
+  evening: {
+    withName: ["晚上好，{name}", "嗨，{name}，晚上好", "{name}，今晚想聊点什么？"],
+    withoutName: ["晚上好", "嗨，晚上好", "今晚想探索点什么？"],
+  },
+  lateNight: {
+    withName: ["夜深了，{name}，早点休息哦", "{name}，这么晚还在探索呀", "夜深了，{name}，聊点轻松的吧"],
+    withoutName: ["夜深了，记得早点休息哦", "这么晚还在探索呀", "夜深人静，聊点轻松的吧"],
+  },
+  default: {
+    withName: ["你好，{name}"],
+    withoutName: ["你好，欢迎回来"],
+  },
+};
+
+const TRANSLATED_GREETINGS: Record<TranslatedLanguage, Record<GreetingPeriod | "default", readonly [withName: string, withoutName: string]>> = {
+  "zh-TW": {
+    morning: ["早安，{name}", "早安"],
+    noon: ["午安，{name}", "午安"],
+    afternoon: ["下午好，{name}", "下午好"],
+    evening: ["晚上好，{name}", "晚上好"],
+    lateNight: ["夜深了，{name}，早點休息喔", "夜深了，記得早點休息喔"],
+    default: ["你好，{name}", "你好，歡迎回來"],
+  },
+  en: {
+    morning: ["Good morning, {name}", "Good morning"],
+    noon: ["Good afternoon, {name}", "Good afternoon"],
+    afternoon: ["Good afternoon, {name}", "Good afternoon"],
+    evening: ["Good evening, {name}", "Good evening"],
+    lateNight: ["Still up, {name}?", "Still up late?"],
+    default: ["Hi, {name}", "Welcome back"],
+  },
+  fr: {
+    morning: ["Bonjour, {name}", "Bonjour"],
+    noon: ["Bon appétit, {name}", "Bonjour"],
+    afternoon: ["Bon après-midi, {name}", "Bon après-midi"],
+    evening: ["Bonsoir, {name}", "Bonsoir"],
+    lateNight: ["Il est tard, {name}", "Il se fait tard"],
+    default: ["Salut, {name}", "Bienvenue"],
+  },
+  ja: {
+    morning: ["おはよう、{name}", "おはよう"],
+    noon: ["こんにちは、{name}", "こんにちは"],
+    afternoon: ["こんにちは、{name}", "こんにちは"],
+    evening: ["こんばんは、{name}", "こんばんは"],
+    lateNight: ["夜更かし中かな、{name}", "遅くまでおつかれさま"],
+    default: ["やあ、{name}", "おかえりなさい"],
+  },
+  ko: {
+    morning: ["좋은 아침이에요, {name}", "좋은 아침이에요"],
+    noon: ["안녕하세요, {name}", "안녕하세요"],
+    afternoon: ["좋은 오후예요, {name}", "좋은 오후예요"],
+    evening: ["좋은 저녁이에요, {name}", "좋은 저녁이에요"],
+    lateNight: ["늦은 밤이에요, {name}", "늦은 밤이에요, 푹 쉬세요"],
+    default: ["안녕하세요, {name}", "다시 만나서 반가워요"],
+  },
+  es: {
+    morning: ["Buenos días, {name}", "Buenos días"],
+    noon: ["Buenas tardes, {name}", "Buenas tardes"],
+    afternoon: ["Buenas tardes, {name}", "Buenas tardes"],
+    evening: ["Buenas noches, {name}", "Buenas noches"],
+    lateNight: ["¿Aún despierto, {name}?", "¿Aún despierto tan tarde?"],
+    default: ["Hola, {name}", "¡Hola de nuevo!"],
+  },
+  de: {
+    morning: ["Guten Morgen, {name}", "Guten Morgen"],
+    noon: ["Guten Tag, {name}", "Guten Tag"],
+    afternoon: ["Guten Tag, {name}", "Guten Tag"],
+    evening: ["Guten Abend, {name}", "Guten Abend"],
+    lateNight: ["Noch wach, {name}?", "Noch so spät wach?"],
+    default: ["Hallo, {name}", "Willkommen zurück"],
+  },
+};
+
+export function getGmt8Hour(date: Date = new Date()): number {
+  return (date.getUTCHours() + 8) % 24;
+}
+
+function getGreetingPeriod(hour: number | null): GreetingPeriod | "default" {
+  if (hour === null || !Number.isFinite(hour)) return "default";
+  const normalized = ((Math.floor(hour) % 24) + 24) % 24;
+  if (normalized >= 5 && normalized < 11) return "morning";
+  if (normalized >= 11 && normalized < 14) return "noon";
+  if (normalized >= 14 && normalized < 18) return "afternoon";
+  if (normalized >= 18 && normalized < 23) return "evening";
+  return "lateNight";
+}
+
+export function getWelcomeGreeting({
+  hour,
+  userName,
+  language = "auto",
+  seed = 0,
+}: {
+  hour: number | null;
+  userName?: string;
+  language?: ReplyLanguage;
+  seed?: number;
+}): string {
+  const period = getGreetingPeriod(hour);
+  const trimmedName = userName?.trim() ?? "";
+
+  if (language === "auto" || language === "zh-CN") {
+    const bucket = ZH_CN_GREETINGS[period];
+    const pool = trimmedName ? bucket.withName : bucket.withoutName;
+    const index = Math.abs(Math.floor(seed)) % pool.length;
+    return pool[index].replace("{name}", trimmedName);
+  }
+
+  const [withName, withoutName] = TRANSLATED_GREETINGS[language][period];
+  return trimmedName ? withName.replace("{name}", trimmedName) : withoutName;
+}
+
 export function getLocalizedOpening(persona: Persona, language: ReplyLanguage) {
   const intro = "试试下面的话题，或直接输入问题";
   if (language === "auto" || language === "zh-CN") {

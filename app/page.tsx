@@ -77,7 +77,7 @@ import {
   type SearchMode,
 } from "@/lib/search-modes";
 import type { ReplyLanguage } from "@/lib/reply-languages";
-import { getLocalizedOpening } from "@/lib/persona-localization";
+import { getGmt8Hour, getLocalizedOpening, getWelcomeGreeting } from "@/lib/persona-localization";
 import { getClientChatErrorMessage } from "@/lib/chat-errors";
 import { getMessageLayout } from "@/lib/message-layout";
 import { ReplyFollowUpProvider } from "@/components/reply-follow-up";
@@ -133,6 +133,30 @@ const subscribeToBrowserCapability = () => () => undefined;
 const getSpeechSupportSnapshot = () =>
   "SpeechRecognition" in window || "webkitSpeechRecognition" in window;
 const getServerSpeechSupportSnapshot = () => false;
+
+let cachedGreetingClock: { hour: number; seed: number } | null = null;
+function subscribeToGreetingClock(onStoreChange: () => void) {
+  const intervalId = window.setInterval(onStoreChange, 60_000);
+  const handleVisibility = () => {
+    if (document.visibilityState === "visible") onStoreChange();
+  };
+  document.addEventListener("visibilitychange", handleVisibility);
+  return () => {
+    window.clearInterval(intervalId);
+    document.removeEventListener("visibilitychange", handleVisibility);
+  };
+}
+function getGreetingClockSnapshot() {
+  const hour = getGmt8Hour();
+  if (!cachedGreetingClock || cachedGreetingClock.hour !== hour) {
+    cachedGreetingClock = {
+      hour,
+      seed: cachedGreetingClock?.seed ?? Math.floor(Math.random() * 12),
+    };
+  }
+  return cachedGreetingClock;
+}
+const getServerGreetingClockSnapshot = () => null;
 const ChatAdventure = dynamic(() => import("@/components/chat-adventure").then((module) => module.ChatAdventure), { ssr: false });
 
 const SEARCH_MODE_ICONS = {
@@ -218,6 +242,17 @@ export default function Home() {
 
   const currentPersona = getPersonaById(personaId);
   const opening = getLocalizedOpening(currentPersona, replyLanguage);
+  const greetingClock = useSyncExternalStore(
+    subscribeToGreetingClock,
+    getGreetingClockSnapshot,
+    getServerGreetingClockSnapshot,
+  );
+  const welcomeGreeting = getWelcomeGreeting({
+    hour: greetingClock?.hour ?? null,
+    userName,
+    language: replyLanguage,
+    seed: greetingClock?.seed ?? 0,
+  });
   const CurrentPersonaIcon = currentPersona.icon;
   const currentSearchMode = getSearchMode(searchMode);
   const CurrentSearchModeIcon = SEARCH_MODE_ICONS[searchMode];
@@ -1212,7 +1247,7 @@ export default function Home() {
                     className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl"
                     style={{ color: "var(--header-text)" }}
                   >
-                    {currentPersona.name}
+                    {welcomeGreeting}
                   </h1>
                   <p
                     className="mt-2 max-w-[44ch] text-sm font-medium leading-relaxed sm:text-base"
