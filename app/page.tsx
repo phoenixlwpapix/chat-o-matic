@@ -24,7 +24,7 @@ import {
   Copy,
   Check,
   User as UserIcon,
-  Plus,
+  SquarePen,
   ImagePlus,
   X,
   Mic,
@@ -1090,7 +1090,7 @@ export default function Home() {
             disabled={isLoading}
             className="h-10 w-full justify-center gap-2 rounded-full font-semibold"
           >
-            <Plus aria-hidden="true" className="h-4 w-4" />
+            <SquarePen aria-hidden="true" className="h-4 w-4" />
             <span className="text-sm font-semibold">新对话</span>
           </Button>
 
@@ -1395,13 +1395,15 @@ export default function Home() {
                     type="button"
                     onClick={handleNewConversation}
                     disabled={isLoading}
+                    aria-label="新对话"
+                    title="新对话"
                     className={cn(
-                      "classic-btn-new h-9 shrink-0 gap-1.5 rounded-full px-3.5 text-xs font-semibold md:any-pointer-coarse:h-10",
+                      "classic-btn-new h-9 w-9 shrink-0 rounded-full p-0 text-xs font-semibold sm:w-auto sm:gap-1.5 sm:px-3.5 md:any-pointer-coarse:h-10",
                       desktopSidebarCollapsed ? "inline-flex" : "inline-flex lg:hidden",
                     )}
                   >
-                    <Plus aria-hidden="true" className="size-4 shrink-0" />
-                    新对话
+                    <SquarePen aria-hidden="true" className="size-4 shrink-0" />
+                    <span className="hidden sm:inline">新对话</span>
                   </Button>
 
                   <button
