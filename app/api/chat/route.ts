@@ -61,6 +61,7 @@ export async function POST(req: Request) {
       model: google("gemini-3.5-flash-lite"),
       messages,
       personaPrompt: persona.systemPrompt,
+      userName,
       replyLanguage,
     });
     if (practiceResponse) return practiceResponse;

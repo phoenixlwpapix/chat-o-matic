@@ -144,6 +144,14 @@ export function deriveTitle(messages: StoredMessage[]): string {
   return text.slice(0, 30).trim();
 }
 
+export function getGeneratedSessionTitle(
+  session: Pick<ChatSession, "title" | "titleGenerated"> | undefined,
+): string | null {
+  if (!session?.titleGenerated) return null;
+  const title = session.title.trim();
+  return title || null;
+}
+
 function storedText(message: StoredMessage) {
   return message.parts.map((part) => (part.type === "text" ? part.text : "")).join("");
 }

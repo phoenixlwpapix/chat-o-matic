@@ -6,6 +6,7 @@ import {
   ArrowLeft,
   Camera,
   Check,
+  ChevronDown,
   Globe2,
   Languages,
   Loader2,
@@ -21,7 +22,6 @@ import {
 } from "lucide-react";
 import { AvatarCropper } from "@/components/avatar-cropper";
 import { AdvancedModelSettings } from "@/components/advanced-model-settings";
-import { Button } from "@/components/ui/button";
 import { ThemeSwitcher } from "@/components/theme-switcher";
 import { MAX_USER_NAME_LENGTH } from "@/lib/constants";
 import { getSearchMode, SEARCH_MODES, type SearchMode } from "@/lib/search-modes";
@@ -56,18 +56,18 @@ interface AppSettingsProps {
 }
 
 const SECTION_CARD_STYLE = {
-  borderColor: "var(--border-color)",
-  backgroundColor: "var(--card-bg)",
-  boxShadow: "3px 3px 0px 0px rgba(var(--shadow-color), 1)",
+  borderColor: "var(--divider)",
+  backgroundColor: "var(--surface-elevated)",
 } as const;
 
 function getSegmentedStyle(isActive: boolean) {
   return {
-    borderColor: isActive ? "var(--settings-selected-border)" : "var(--fb-inactive-border)",
+    borderWidth: "1.5px",
+    borderStyle: "solid",
+    borderColor: isActive ? "var(--settings-selected-border)" : "transparent",
     backgroundColor: isActive ? "var(--settings-selected-bg)" : "var(--settings-option-bg)",
     color: isActive ? "var(--settings-selected-text)" : "var(--settings-option-text)",
-    boxShadow: isActive ? "2px 2px 0px 0px var(--settings-selected-border)" : "none",
-  };
+  } as const;
 }
 
 export function AppSettings({
@@ -235,39 +235,36 @@ export function AppSettings({
       <div className="flex h-full min-w-0 flex-1 flex-col">
         <section
           aria-labelledby="app-settings-title"
-          className="chat-shell flex h-full min-h-0 w-full flex-col overflow-hidden border-0 md:rounded-lg md:border-4"
+          className="flex h-full min-h-0 w-full flex-col overflow-hidden"
           style={{
-            borderColor: "var(--border-color)",
-            backgroundColor: "var(--settings-panel-bg)",
-            color: "var(--settings-option-text)",
-            boxShadow: "var(--chat-shell-shadow)",
+            backgroundColor: "var(--surface-canvas)",
+            color: "var(--foreground)",
           }}
         >
           <header
-            className="flex items-center justify-between gap-3 border-b-2 px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] md:px-6 md:py-3"
+            className="flex items-center justify-between gap-3 border-b px-4 pb-3.5 pt-[max(0.875rem,env(safe-area-inset-top))] md:px-6 md:py-4"
             style={{
-              borderColor: "var(--border-color)",
+              borderColor: "var(--divider)",
               backgroundColor: "var(--header-bg)",
               color: "var(--header-text)",
             }}
           >
             <div className="flex items-center gap-3">
               <span
-                className="grid h-9 w-9 place-items-center rounded-lg border-2"
+                className="grid h-9 w-9 place-items-center rounded-xl"
                 style={{
-                  borderColor: "var(--border-color)",
-                  backgroundColor: "var(--btn-new-bg)",
-                  color: "var(--btn-new-text)",
-                  boxShadow: "2px 2px 0px 0px rgba(var(--shadow-color), 1)",
+                  backgroundColor: "var(--accent-soft)",
+                  color: "var(--accent)",
                 }}
+                aria-hidden="true"
               >
-                <Settings2 className="h-4.5 w-4.5" aria-hidden="true" />
+                <Settings2 className="h-4.5 w-4.5" />
               </span>
               <div>
-                <h2 id="app-settings-title" className="text-lg font-black leading-none">
+                <h2 id="app-settings-title" className="text-lg font-semibold leading-tight">
                   设置
                 </h2>
-                <p className="mt-0.5 text-[11px] font-bold" style={{ color: "var(--header-subtitle)" }}>
+                <p className="mt-0.5 text-xs" style={{ color: "var(--header-subtitle)" }}>
                   所有更改自动保存在当前浏览器
                 </p>
               </div>
@@ -276,12 +273,10 @@ export function AppSettings({
               ref={closeButtonRef}
               type="button"
               onClick={closeDialog}
-              className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border-2 px-3 text-xs font-black transition-transform hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5"
+              className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl px-3.5 text-xs font-semibold transition-[background-color,transform] duration-150 hover:brightness-95 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2"
               style={{
-                borderColor: "var(--border-color)",
-                backgroundColor: "var(--btn-new-bg)",
-                color: "var(--btn-new-text)",
-                boxShadow: "2px 2px 0px 0px rgba(var(--shadow-color), 1)",
+                backgroundColor: "var(--surface-subtle)",
+                color: "var(--foreground)",
               }}
               aria-label="返回聊天"
             >
@@ -290,27 +285,26 @@ export function AppSettings({
             </button>
           </header>
 
-          <div className="min-h-0 flex-1 overflow-y-auto p-4 md:p-6">
+          <div className="min-h-0 flex-1 overflow-y-auto px-4 py-5 md:px-6 md:py-6">
             <div className="mx-auto flex w-full max-w-2xl flex-col gap-4">
               {/* ── 1. 个人资料 ── */}
               <section
                 aria-labelledby="settings-profile-heading"
-                className="rounded-xl border-2 p-4"
+                className="rounded-2xl border p-5"
                 style={SECTION_CARD_STYLE}
               >
-                <div className="mb-3 flex items-center justify-between gap-2">
-                  <h3 id="settings-profile-heading" className="flex items-center gap-2 text-sm font-black">
-                    <UserRound className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <div className="mb-3.5 flex items-center justify-between gap-2">
+                  <h3 id="settings-profile-heading" className="flex items-center gap-2 text-sm font-semibold">
+                    <UserRound className="h-4 w-4 shrink-0" style={{ color: "var(--accent)" }} aria-hidden="true" />
                     个人资料
                   </h3>
                   {userAvatar ? (
                     <button
                       type="button"
                       onClick={() => onUserAvatarChange(null)}
-                      className="inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-bold transition-colors hover:brightness-95"
+                      className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium transition-[background-color,color] duration-150 hover:brightness-95"
                       style={{
-                        borderColor: "var(--fb-inactive-border)",
-                        backgroundColor: "var(--settings-option-bg)",
+                        backgroundColor: "var(--surface-subtle)",
                         color: "var(--settings-option-muted)",
                       }}
                     >
@@ -320,31 +314,33 @@ export function AppSettings({
                   ) : null}
                 </div>
 
-                <div className="flex items-center gap-3.5">
+                <div className="flex items-center gap-4">
                   <div className="relative shrink-0">
                     <button
                       type="button"
                       onClick={() => avatarInputRef.current?.click()}
-                      className="group relative grid h-14 w-14 place-items-center overflow-hidden rounded-full border-2 transition-transform hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2"
+                      className="group relative grid h-14 w-14 place-items-center overflow-hidden rounded-full border transition-[transform,filter] duration-150 hover:brightness-95 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2"
                       style={{
-                        borderColor: "var(--border-color)",
+                        borderColor: "var(--divider)",
                         backgroundColor: "var(--user-avatar-bg)",
                         backgroundImage: userAvatar ? `url(${userAvatar})` : undefined,
                         backgroundSize: "cover",
                         backgroundPosition: "center",
-                        boxShadow: "2px 2px 0px 0px rgba(var(--shadow-color), 1)",
                       }}
                       title="点击更换本地头像"
                       aria-label="点击更换本地头像"
                     >
-                      {userAvatar ? null : <UserRound className="h-6 w-6 text-white" aria-hidden="true" />}
+                      {userAvatar ? null : (
+                        <UserRound className="h-6 w-6" style={{ color: "var(--accent)" }} aria-hidden="true" />
+                      )}
                     </button>
                     <span
-                      className="pointer-events-none absolute -bottom-0.5 -right-0.5 grid h-5.5 w-5.5 place-items-center rounded-full border-2"
+                      className="pointer-events-none absolute -bottom-0.5 -right-0.5 grid h-6 w-6 place-items-center rounded-full border"
                       style={{
-                        borderColor: "var(--border-color)",
-                        backgroundColor: "var(--header-bg)",
-                        color: "var(--header-text)",
+                        borderColor: "var(--divider)",
+                        backgroundColor: "var(--surface-elevated)",
+                        color: "var(--foreground)",
+                        boxShadow: "0 2px 6px rgba(var(--shadow-color), 0.12)",
                       }}
                       aria-hidden="true"
                     >
@@ -388,18 +384,18 @@ export function AppSettings({
                                 }
                               }}
                               placeholder={`最多 ${MAX_USER_NAME_LENGTH} 字，留空即清除`}
-                              className="h-10 w-full rounded-lg border-2 pl-3 pr-11 text-sm font-bold transition-all placeholder:text-xs placeholder:font-normal focus:outline-none"
+                              className="h-10 w-full rounded-xl border pl-3.5 pr-12 text-sm font-medium transition-[border-color,box-shadow] duration-150 placeholder:text-xs placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-[var(--composer-ring)]"
                               style={{
-                                borderColor: "var(--border-color)",
+                                borderColor: "var(--input-border)",
                                 backgroundColor: "var(--settings-option-bg)",
                                 color: "var(--settings-option-text)",
                               }}
                             />
                             <span
                               className={cn(
-                                "pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 font-mono text-[10px] font-bold transition-colors",
+                                "pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 font-mono text-[10px] font-semibold transition-colors",
                                 inputUserName.length >= MAX_USER_NAME_LENGTH
-                                  ? "font-black text-red-500"
+                                  ? "text-red-500"
                                   : inputUserName.length >= MAX_USER_NAME_LENGTH * 0.8
                                     ? "text-amber-500"
                                     : "opacity-45",
@@ -408,65 +404,58 @@ export function AppSettings({
                               {inputUserName.length}/{MAX_USER_NAME_LENGTH}
                             </span>
                           </div>
-                          <Button
+                          <button
                             type="button"
-                            variant="outline"
-                            size="sm"
                             onClick={() => {
                               setIsEditingUserName(false);
                               setUserNameError(null);
                               setLengthWarning(false);
                             }}
                             disabled={isValidatingUserName}
-                            className="h-10 shrink-0 rounded-lg border-2 px-2.5 text-xs font-bold"
+                            className="inline-flex h-10 shrink-0 items-center justify-center rounded-xl px-3 text-xs font-semibold transition-[background-color,transform] duration-150 hover:brightness-95 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50"
                             style={{
-                              borderColor: "var(--border-color)",
-                              backgroundColor: "var(--settings-option-bg)",
+                              backgroundColor: "var(--surface-subtle)",
                               color: "var(--settings-option-text)",
                             }}
                           >
                             取消
-                          </Button>
-                          <Button
+                          </button>
+                          <button
                             type="button"
-                            size="sm"
                             onClick={handleSaveUserName}
                             disabled={isValidatingUserName}
-                            className="h-10 shrink-0 gap-1.5 rounded-lg border-2 px-3 text-xs font-black transition-transform hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5"
+                            className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl px-3.5 text-xs font-semibold transition-[background-color,transform] duration-150 hover:brightness-95 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50"
                             style={{
-                              borderColor: "var(--border-color)",
-                              backgroundColor: "var(--btn-send-bg)",
-                              color: "var(--btn-action-text)",
-                              boxShadow: "2px 2px 0px 0px rgba(var(--shadow-color), 1)",
+                              backgroundColor: "var(--accent)",
+                              color: "var(--accent-text)",
                             }}
                           >
                             {isValidatingUserName ? (
                               <>
-                                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
                                 <span>检测中</span>
                               </>
                             ) : (
                               <>
-                                <Check className="h-3.5 w-3.5" />
+                                <Check className="h-3.5 w-3.5" aria-hidden="true" />
                                 <span>保存</span>
                               </>
                             )}
-                          </Button>
+                          </button>
                         </>
                       ) : (
                         <>
                           <div
-                            className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-lg border-2 px-3"
+                            className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-xl px-3.5"
                             style={{
-                              borderColor: "var(--fb-inactive-border)",
                               backgroundColor: "var(--settings-option-bg)",
                               color: "var(--settings-option-text)",
                             }}
                           >
-                            <span className="shrink-0 text-xs font-bold" style={{ color: "var(--settings-option-muted)" }}>
+                            <span className="shrink-0 text-xs font-medium" style={{ color: "var(--settings-option-muted)" }}>
                               称呼
                             </span>
-                            <span className="truncate text-sm font-black">
+                            <span className="truncate text-sm font-semibold">
                               {userName ? (
                                 userName
                               ) : (
@@ -474,9 +463,8 @@ export function AppSettings({
                               )}
                             </span>
                           </div>
-                          <Button
+                          <button
                             type="button"
-                            size="sm"
                             onClick={() => {
                               setInputUserName(userName);
                               setUserNameError(null);
@@ -484,23 +472,21 @@ export function AppSettings({
                               setLengthWarning(false);
                               setIsEditingUserName(true);
                             }}
-                            className="h-10 shrink-0 gap-1.5 rounded-lg border-2 px-3 text-xs font-black transition-transform hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5"
+                            className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl px-3.5 text-xs font-semibold transition-[background-color,transform] duration-150 hover:brightness-95 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2"
                             style={{
-                              borderColor: "var(--border-color)",
-                              backgroundColor: "var(--btn-new-bg)",
-                              color: "var(--btn-new-text)",
-                              boxShadow: "2px 2px 0px 0px rgba(var(--shadow-color), 1)",
+                              backgroundColor: "var(--accent-soft)",
+                              color: "var(--settings-selected-text)",
                             }}
                           >
                             <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                             <span>修改</span>
-                          </Button>
+                          </button>
                         </>
                       )}
                     </div>
 
                     {avatarError || userNameError || userNameSuccess || lengthWarning ? (
-                      <div className="flex items-center gap-1.5 text-xs font-bold">
+                      <div className="flex items-center gap-1.5 text-xs font-medium">
                         {avatarError ? (
                           <span className="flex items-center gap-1 text-red-500">
                             <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -535,17 +521,17 @@ export function AppSettings({
               {/* ── 2. 对话偏好（联网模式 + 回复语言） ── */}
               <section
                 aria-labelledby="settings-chat-heading"
-                className="rounded-xl border-2 p-4"
+                className="rounded-2xl border p-5"
                 style={SECTION_CARD_STYLE}
               >
-                <h3 id="settings-chat-heading" className="mb-3 flex items-center gap-2 text-sm font-black">
-                  <SlidersHorizontal className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <h3 id="settings-chat-heading" className="mb-3.5 flex items-center gap-2 text-sm font-semibold">
+                  <SlidersHorizontal className="h-4 w-4 shrink-0" style={{ color: "var(--accent)" }} aria-hidden="true" />
                   对话偏好
                 </h3>
 
                 <div className="grid gap-4 sm:grid-cols-2">
                   <fieldset className="min-w-0">
-                    <legend className="mb-2 flex items-center gap-1.5 text-xs font-bold" style={{ color: "var(--settings-option-muted)" }}>
+                    <legend className="mb-2 flex items-center gap-1.5 text-xs font-medium" style={{ color: "var(--settings-option-muted)" }}>
                       <Globe2 className="h-3.5 w-3.5" aria-hidden="true" />
                       联网模式
                     </legend>
@@ -559,16 +545,16 @@ export function AppSettings({
                             type="button"
                             onClick={() => onSearchModeChange(mode.id)}
                             aria-pressed={isActive}
-                            className="flex h-10 items-center justify-center gap-1.5 rounded-lg border-2 px-2 transition-all hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2"
+                            className="flex h-10 items-center justify-center gap-1.5 rounded-xl px-2 transition-[background-color,border-color,color,transform] duration-150 hover:brightness-98 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2"
                             style={getSegmentedStyle(isActive)}
                           >
                             <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                            <span className="text-xs font-black">{mode.shortLabel}</span>
+                            <span className="text-xs font-semibold">{mode.shortLabel}</span>
                           </button>
                         );
                       })}
                     </div>
-                    <p className="mt-1.5 text-xs" style={{ color: "var(--settings-option-muted)" }}>
+                    <p className="mt-2 text-xs" style={{ color: "var(--settings-option-muted)" }}>
                       {currentSearchMode.description}
                     </p>
                   </fieldset>
@@ -576,31 +562,38 @@ export function AppSettings({
                   <div className="min-w-0">
                     <label
                       htmlFor="reply-language"
-                      className="mb-2 flex items-center gap-1.5 text-xs font-bold"
+                      className="mb-2 flex items-center gap-1.5 text-xs font-medium"
                       style={{ color: "var(--settings-option-muted)" }}
                     >
                       <Languages className="h-3.5 w-3.5" aria-hidden="true" />
                       回复语言
                     </label>
-                    <select
-                      id="reply-language"
-                      value={replyLanguage}
-                      onChange={(event) => onReplyLanguageChange(normalizeReplyLanguage(event.target.value))}
-                      aria-describedby="reply-language-description"
-                      className="h-10 w-full rounded-lg border-2 px-3 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2"
-                      style={{
-                        borderColor: "var(--border-color)",
-                        backgroundColor: "var(--settings-option-bg)",
-                        color: "var(--settings-option-text)",
-                      }}
-                    >
-                      {REPLY_LANGUAGES.map((language) => (
-                        <option key={language.id} value={language.id}>
-                          {language.label}
-                        </option>
-                      ))}
-                    </select>
-                    <p id="reply-language-description" className="mt-1.5 text-xs" style={{ color: "var(--settings-option-muted)" }}>
+                    <div className="relative">
+                      <select
+                        id="reply-language"
+                        value={replyLanguage}
+                        onChange={(event) => onReplyLanguageChange(normalizeReplyLanguage(event.target.value))}
+                        aria-describedby="reply-language-description"
+                        className="h-10 w-full appearance-none rounded-xl border py-0 pl-3.5 pr-9 text-sm font-medium leading-10 transition-[border-color,box-shadow] duration-150 focus:outline-none focus:ring-2 focus:ring-[var(--composer-ring)]"
+                        style={{
+                          borderColor: "var(--input-border)",
+                          backgroundColor: "var(--settings-option-bg)",
+                          color: "var(--settings-option-text)",
+                        }}
+                      >
+                        {REPLY_LANGUAGES.map((language) => (
+                          <option key={language.id} value={language.id}>
+                            {language.label}
+                          </option>
+                        ))}
+                      </select>
+                      <ChevronDown
+                        aria-hidden="true"
+                        className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2"
+                        style={{ color: "var(--settings-option-muted)" }}
+                      />
+                    </div>
+                    <p id="reply-language-description" className="mt-2 text-xs" style={{ color: "var(--settings-option-muted)" }}>
                       从下一次回复生效；翻译与语言练习按任务要求处理。
                     </p>
                   </div>
@@ -610,17 +603,17 @@ export function AppSettings({
               {/* ── 3. 外观与阅读 ── */}
               <section
                 aria-labelledby="settings-appearance-heading"
-                className="rounded-xl border-2 p-4"
+                className="rounded-2xl border p-5"
                 style={SECTION_CARD_STYLE}
               >
-                <h3 id="settings-appearance-heading" className="mb-3 flex items-center gap-2 text-sm font-black">
-                  <Palette className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <h3 id="settings-appearance-heading" className="mb-3.5 flex items-center gap-2 text-sm font-semibold">
+                  <Palette className="h-4 w-4 shrink-0" style={{ color: "var(--accent)" }} aria-hidden="true" />
                   外观与阅读
                 </h3>
 
                 <div className="space-y-4">
                   <fieldset>
-                    <legend className="mb-2 text-xs font-bold" style={{ color: "var(--settings-option-muted)" }}>
+                    <legend className="mb-2 text-xs font-medium" style={{ color: "var(--settings-option-muted)" }}>
                       主题配色
                     </legend>
                     <ThemeSwitcher theme={theme} setTheme={onThemeChange} variant="inline" />
@@ -628,10 +621,10 @@ export function AppSettings({
 
                   <div
                     className="grid gap-4 border-t pt-4 sm:grid-cols-2"
-                    style={{ borderColor: "var(--fb-inactive-border)" }}
+                    style={{ borderColor: "var(--divider)" }}
                   >
                     <div className="min-w-0">
-                      <p id="chat-font-label" className="mb-2 text-xs font-bold" style={{ color: "var(--settings-option-muted)" }}>
+                      <p id="chat-font-label" className="mb-2 text-xs font-medium" style={{ color: "var(--settings-option-muted)" }}>
                         字体
                       </p>
                       <div role="group" aria-labelledby="chat-font-label" className="grid grid-cols-3 gap-2">
@@ -643,7 +636,7 @@ export function AppSettings({
                               type="button"
                               aria-pressed={isActive}
                               onClick={() => onChatFontChange(font)}
-                              className="h-10 rounded-lg border-2 px-1.5 text-xs font-bold transition-all hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2"
+                              className="h-10 rounded-xl px-1.5 text-xs font-semibold transition-[background-color,border-color,color,transform] duration-150 hover:brightness-98 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2"
                               style={{
                                 fontFamily: CHAT_FONTS[font].family,
                                 ...getSegmentedStyle(isActive),
@@ -657,7 +650,7 @@ export function AppSettings({
                     </div>
 
                     <div className="min-w-0">
-                      <p id="chat-font-size-label" className="mb-2 text-xs font-bold" style={{ color: "var(--settings-option-muted)" }}>
+                      <p id="chat-font-size-label" className="mb-2 text-xs font-medium" style={{ color: "var(--settings-option-muted)" }}>
                         字号（默认 16）
                       </p>
                       <div role="group" aria-labelledby="chat-font-size-label" className="grid grid-cols-4 gap-2">
@@ -669,7 +662,7 @@ export function AppSettings({
                               type="button"
                               aria-pressed={isActive}
                               onClick={() => onChatFontSizeChange(size)}
-                              className="h-10 rounded-lg border-2 px-1.5 text-xs font-black transition-all hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2"
+                              className="h-10 rounded-xl px-1.5 text-xs font-semibold transition-[background-color,border-color,color,transform] duration-150 hover:brightness-98 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2"
                               style={getSegmentedStyle(isActive)}
                             >
                               {size}
@@ -681,14 +674,13 @@ export function AppSettings({
                   </div>
 
                   <div
-                    className="rounded-lg border-2 px-3.5 py-2.5"
+                    className="rounded-2xl px-4 py-3"
                     style={{
-                      borderColor: "var(--fb-inactive-border)",
                       backgroundColor: "var(--ai-bubble-bg)",
                       color: "var(--ai-bubble-text)",
                     }}
                   >
-                    <p className="mb-1 text-[11px] font-bold" style={{ color: "var(--settings-option-muted)" }}>
+                    <p className="mb-1 text-[11px] font-medium" style={{ color: "var(--settings-option-muted)" }}>
                       阅读预览
                     </p>
                     <p

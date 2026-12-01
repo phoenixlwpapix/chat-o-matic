@@ -9,7 +9,6 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { Check, Minus, Plus, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
 
 const DEFAULT_CROP_SIZE = 320;
 const OUTPUT_SIZE = 256;
@@ -159,7 +158,7 @@ export function AvatarCropper({
 
   return (
     <div
-      className="fixed inset-0 z-[90] flex items-center justify-center bg-black/65 p-3 backdrop-blur-sm sm:p-6"
+      className="fixed inset-0 z-[90] flex items-center justify-center bg-black/45 p-3 backdrop-blur-sm sm:p-6"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onCancel();
       }}
@@ -168,27 +167,27 @@ export function AvatarCropper({
         role="dialog"
         aria-modal="true"
         aria-labelledby="avatar-cropper-title"
-        className="w-full max-w-[430px] overflow-hidden rounded-2xl border-[3px]"
+        className="w-full max-w-[430px] overflow-hidden rounded-3xl border"
         style={{
-          borderColor: "var(--border-color)",
-          backgroundColor: "var(--settings-panel-bg)",
-          color: "var(--settings-option-text)",
-          boxShadow: "8px 8px 0px 0px rgba(var(--shadow-color), 1)",
+          borderColor: "var(--divider)",
+          backgroundColor: "var(--surface-elevated)",
+          color: "var(--foreground)",
+          boxShadow: "var(--shadow-modal)",
         }}
       >
         <header
-          className="flex items-center justify-between border-b-2 px-4 py-3"
+          className="flex items-center justify-between border-b px-5 py-4"
           style={{
-            borderColor: "var(--border-color)",
-            backgroundColor: "var(--header-bg)",
-            color: "var(--header-text)",
+            borderColor: "var(--divider)",
+            backgroundColor: "var(--surface-elevated)",
+            color: "var(--foreground)",
           }}
         >
           <div>
-            <h3 id="avatar-cropper-title" className="text-base font-black">
+            <h3 id="avatar-cropper-title" className="text-base font-semibold leading-tight">
               裁剪头像
             </h3>
-            <p className="mt-0.5 text-[10px] font-bold opacity-65">
+            <p className="mt-0.5 text-xs" style={{ color: "var(--header-subtitle)" }}>
               拖动图片并缩放，选择合适区域
             </p>
           </div>
@@ -196,21 +195,24 @@ export function AvatarCropper({
             ref={closeButtonRef}
             type="button"
             onClick={onCancel}
-            className="grid h-8 w-8 place-items-center rounded-lg border-2"
-            style={{ borderColor: "var(--border-color)" }}
+            className="grid h-8 w-8 place-items-center rounded-xl transition-[background-color,color] duration-150 hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2"
+            style={{
+              backgroundColor: "var(--surface-subtle)",
+              color: "var(--header-subtitle)",
+            }}
             aria-label="取消裁剪"
           >
             <X className="h-4 w-4" />
           </button>
         </header>
 
-        <div className="p-4 sm:p-5">
+        <div className="p-5">
           <div
             ref={cropAreaRef}
-            className="relative mx-auto aspect-square w-full max-w-80 touch-none cursor-grab overflow-hidden rounded-xl border-[3px] active:cursor-grabbing"
+            className="relative mx-auto aspect-square w-full max-w-80 cursor-grab touch-none overflow-hidden rounded-2xl border active:cursor-grabbing"
             style={{
-              borderColor: "var(--border-color)",
-              backgroundColor: "var(--settings-option-bg)",
+              borderColor: "var(--divider)",
+              backgroundColor: "var(--surface-subtle)",
             }}
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
@@ -250,13 +252,13 @@ export function AvatarCropper({
               aria-hidden="true"
             />
             <div
-              className="pointer-events-none absolute inset-0 rounded-full border-2 border-white/90"
+              className="pointer-events-none absolute inset-0 rounded-full ring-1 ring-white/85"
               aria-hidden="true"
             />
           </div>
 
           <div className="mt-4 flex items-center gap-3">
-            <Minus className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <Minus className="h-4 w-4 shrink-0" style={{ color: "var(--header-subtitle)" }} aria-hidden="true" />
             <input
               type="range"
               min="1"
@@ -264,37 +266,45 @@ export function AvatarCropper({
               step="0.01"
               value={zoom}
               onChange={(event) => updateZoom(Number(event.target.value))}
-              className="w-full accent-current"
+              className="w-full"
+              style={{ accentColor: "var(--accent)" }}
               aria-label="头像缩放"
             />
-            <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <Plus className="h-4 w-4 shrink-0" style={{ color: "var(--header-subtitle)" }} aria-hidden="true" />
           </div>
         </div>
 
         <footer
-          className="flex justify-end gap-2 border-t-2 px-4 py-3"
+          className="flex justify-end gap-2 border-t px-5 py-3.5"
           style={{
-            borderColor: "var(--border-color)",
-            backgroundColor: "var(--card-footer-bg)",
+            borderColor: "var(--divider)",
+            backgroundColor: "var(--surface-elevated)",
           }}
         >
-          <Button type="button" variant="outline" size="sm" onClick={onCancel}>
-            取消
-          </Button>
-          <Button
+          <button
             type="button"
-            size="sm"
-            onClick={createAvatar}
-            disabled={!imageSize}
+            onClick={onCancel}
+            className="inline-flex h-9 items-center justify-center rounded-xl px-4 text-xs font-semibold transition-[background-color,transform] duration-150 hover:brightness-95 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2"
             style={{
-              backgroundColor: "var(--header-bg)",
-              color: "var(--header-text)",
-              borderColor: "var(--border-color)",
+              backgroundColor: "var(--surface-subtle)",
+              color: "var(--foreground)",
             }}
           >
-            <Check className="h-4 w-4" />
+            取消
+          </button>
+          <button
+            type="button"
+            onClick={createAvatar}
+            disabled={!imageSize}
+            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl px-4 text-xs font-semibold transition-[background-color,transform] duration-150 hover:brightness-95 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2"
+            style={{
+              backgroundColor: "var(--accent)",
+              color: "var(--accent-text)",
+            }}
+          >
+            <Check className="h-4 w-4" aria-hidden="true" />
             使用头像
-          </Button>
+          </button>
         </footer>
       </section>
     </div>

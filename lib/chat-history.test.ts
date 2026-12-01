@@ -4,6 +4,7 @@ import {
   toggleSessionFavorite,
   upsertSession,
   getFirstExchange,
+  getGeneratedSessionTitle,
   updateSessionTitle,
   type ChatSession,
   type StoredMessage,
@@ -42,6 +43,13 @@ describe("chat history", () => {
     expect(normalizeSessions(updated)[0].titleGenerated).toBe(true);
     expect(updateSessionTitle(updated, "session-1", "覆盖标题")).toBe(updated);
     expect(updateSessionTitle([], "deleted-session", "迟到的标题")).toEqual([]);
+  });
+
+  it("returns only non-empty generated session titles", () => {
+    expect(getGeneratedSessionTitle(undefined)).toBeNull();
+    expect(getGeneratedSessionTitle({ title: "黑洞是什么？", titleGenerated: false })).toBeNull();
+    expect(getGeneratedSessionTitle({ title: "   ", titleGenerated: true })).toBeNull();
+    expect(getGeneratedSessionTitle({ title: " 探索黑洞的奥秘 ", titleGenerated: true })).toBe("探索黑洞的奥秘");
   });
 
   it("migrates legacy sessions to schema v4 defaults", () => {

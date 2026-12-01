@@ -50,7 +50,7 @@ export function PersonaSwitcher({
 
   return (
     <div
-      className="fixed inset-0 z-[75] flex items-center justify-center bg-black/35 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-[75] flex items-center justify-center bg-black/25 p-4 backdrop-blur-sm"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) closeDialog();
       }}
@@ -59,49 +59,50 @@ export function PersonaSwitcher({
         role="dialog"
         aria-modal="true"
         aria-labelledby="persona-switcher-title"
-        className="w-full max-w-[430px] overflow-hidden rounded-2xl border-[3px]"
+        className="w-full max-w-[440px] overflow-hidden rounded-3xl border"
         style={{
-          borderColor: "var(--border-color)",
-          backgroundColor: "var(--settings-panel-bg)",
-          color: "var(--settings-option-text)",
-          boxShadow: "7px 7px 0px 0px rgba(var(--shadow-color), 1)",
+          borderColor: "var(--divider)",
+          backgroundColor: "var(--surface-elevated)",
+          color: "var(--foreground)",
+          boxShadow: "var(--shadow-modal)",
         }}
       >
         <header
-          className="flex items-center justify-between border-b-2 px-4 py-3"
+          className="flex items-center justify-between border-b px-5 py-4"
           style={{
-            borderColor: "var(--border-color)",
-            backgroundColor: "var(--header-bg)",
-            color: "var(--header-text)",
+            borderColor: "var(--divider)",
+            backgroundColor: "var(--surface-elevated)",
+            color: "var(--foreground)",
           }}
         >
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-3">
             <span
-              className="grid h-8 w-8 place-items-center rounded-lg border-2"
+              className="grid h-9 w-9 place-items-center rounded-xl"
               style={{
-                borderColor: "var(--border-color)",
-                backgroundColor: "var(--btn-new-bg)",
-                color: "var(--btn-new-text)",
+                backgroundColor: "var(--accent-soft)",
+                color: "var(--accent)",
               }}
+              aria-hidden="true"
             >
               <RefreshCw className="h-4 w-4" />
             </span>
             <div>
-              <h2 id="persona-switcher-title" className="text-sm font-black">
+              <h2 id="persona-switcher-title" className="text-base font-semibold leading-tight">
                 快速切换人设
               </h2>
-              <p className="text-[9px] font-bold opacity-60">{hasActiveConversation ? "点击即切换，当前对话自动保存并新建" : "选择即生效"}</p>
+              <p className="mt-0.5 text-xs" style={{ color: "var(--header-subtitle)" }}>
+                {hasActiveConversation ? "点击即切换，当前对话自动保存并新建" : "选择即生效"}
+              </p>
             </div>
           </div>
           <button
             ref={closeButtonRef}
             type="button"
             onClick={closeDialog}
-            className="grid h-8 w-8 place-items-center rounded-lg border-2"
+            className="grid h-8 w-8 place-items-center rounded-xl transition-[background-color,color] duration-150 hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2"
             style={{
-              borderColor: "var(--border-color)",
-              backgroundColor: "var(--btn-new-bg)",
-              color: "var(--btn-new-text)",
+              backgroundColor: "var(--surface-subtle)",
+              color: "var(--header-subtitle)",
             }}
             aria-label="关闭人设切换"
           >
@@ -109,11 +110,10 @@ export function PersonaSwitcher({
           </button>
         </header>
 
-        <div className="grid grid-cols-2 gap-2.5 p-4">
+        <div className="grid grid-cols-2 gap-3 p-4 sm:p-5">
           {PERSONAS.map((persona) => {
             const Icon = persona.icon;
-            const isCurrent = persona.id === personaId;
-            const isSelected = isCurrent;
+            const isSelected = persona.id === personaId;
             return (
               <button
                 key={persona.id}
@@ -121,76 +121,79 @@ export function PersonaSwitcher({
                 onClick={() => selectPersona(persona)}
                 aria-pressed={isSelected}
                 className={cn(
-                  "relative flex min-h-16 items-center gap-2.5 rounded-xl border-2 px-3 py-2.5 text-left transition-all",
-                  "hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5",
+                  "relative flex min-h-18 items-center gap-3 rounded-2xl px-3.5 py-3 text-left",
+                  "transition-[transform,box-shadow,filter] duration-150 hover:-translate-y-0.5 hover:brightness-[0.98] active:scale-[0.98]",
+                  "focus-visible:outline-2 focus-visible:outline-offset-2",
                 )}
                 style={{
-                  borderColor: "var(--border-color)",
-                  backgroundColor: isSelected
-                    ? `var(${persona.colorVar})`
-                    : "var(--settings-option-bg)",
-                  color: isSelected
-                    ? "var(--prompt-card-text)"
-                    : "var(--settings-option-text)",
-                  boxShadow: isSelected
-                    ? "3px 3px 0px 0px rgba(var(--shadow-color), 1)"
-                    : "none",
+                  backgroundColor: `var(${persona.colorVar})`,
+                  color: "var(--prompt-card-text)",
+                  boxShadow: isSelected ? "inset 0 0 0 2px var(--accent)" : "none",
                 }}
               >
                 <span
-                  className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border-2"
+                  className="grid h-10 w-10 shrink-0 place-items-center rounded-xl"
                   style={{
-                    borderColor: "var(--border-color)",
-                    backgroundColor: isCurrent
-                      ? `var(${persona.colorVar})`
-                      : "var(--prompt-card-icon-bg)",
-                    color: "var(--prompt-card-text)",
+                    backgroundColor: "var(--prompt-card-icon-bg)",
+                    color: `var(${persona.colorVar}-icon)`,
                   }}
+                  aria-hidden="true"
                 >
-                  <Icon className="h-4 w-4" />
+                  <Icon className="h-5 w-5" />
                 </span>
-                <span className="min-w-0">
-                  <span className="block text-xs font-black">{persona.name}</span>
-                  <span className="block truncate text-[9px] font-semibold opacity-55">
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-semibold">{persona.name}</span>
+                  <span
+                    className="mt-0.5 block truncate text-[11px]"
+                    style={{ color: "var(--header-subtitle)" }}
+                  >
                     {persona.subtitle}
                   </span>
                 </span>
-                {isCurrent ? (
-                  <span className="ml-auto flex items-center gap-1 text-[9px] font-black opacity-60">
-                    <Check className="h-3 w-3" />
-                    当前
+                {isSelected ? (
+                  <span
+                    className="absolute right-2.5 top-2.5 inline-flex h-5 w-5 items-center justify-center rounded-full"
+                    style={{
+                      backgroundColor: "var(--accent)",
+                      color: "var(--accent-text)",
+                    }}
+                    aria-label="当前已选"
+                  >
+                    <Check className="h-3 w-3" strokeWidth={2.5} aria-hidden="true" />
                   </span>
                 ) : null}
               </button>
             );
           })}
           <div
-            className="flex min-h-16 items-center gap-2.5 rounded-xl border-2 border-dashed px-3 py-2.5"
+            className="flex min-h-18 items-center gap-3 rounded-2xl border border-dashed px-3.5 py-3"
             style={{
-              borderColor: "var(--border-color)",
-              backgroundColor: "var(--qp-2)",
-              color: "var(--prompt-card-text)",
+              borderColor: "var(--divider)",
+              backgroundColor: "var(--surface-subtle)",
+              color: "var(--header-subtitle)",
             }}
             aria-label="更多人设，敬请期待"
           >
             <span
-              className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border-2"
+              className="grid h-10 w-10 shrink-0 place-items-center rounded-xl"
               style={{
-                borderColor: "var(--border-color)",
-                backgroundColor: "var(--prompt-card-icon-bg)",
+                backgroundColor: "var(--surface-elevated)",
+                color: "var(--header-subtitle)",
               }}
+              aria-hidden="true"
             >
-              <Sparkles className="h-4 w-4" />
+              <Sparkles className="h-5 w-5" />
             </span>
             <span className="min-w-0">
-              <span className="block text-xs font-black">更多人设</span>
-              <span className="block text-[9px] font-semibold opacity-65">
+              <span className="block text-sm font-semibold" style={{ color: "var(--foreground)" }}>
+                更多人设
+              </span>
+              <span className="mt-0.5 block text-[11px]">
                 敬请期待
               </span>
             </span>
           </div>
         </div>
-
       </section>
     </div>
   );

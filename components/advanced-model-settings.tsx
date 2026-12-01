@@ -2,8 +2,6 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { LockKeyhole, Sparkles } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 
 const endpoint = "/api/chat/advanced-model";
 const requestError = "暂时无法连接，请稍后重试。";
@@ -78,25 +76,23 @@ export function AdvancedModelSettings() {
   return (
     <section
       aria-labelledby="advanced-model-heading"
-      className="space-y-3 rounded-xl border-2 p-4"
+      className="space-y-3 rounded-2xl border p-5"
       style={{
-        borderColor: "var(--border-color)",
-        backgroundColor: "var(--card-bg)",
-        boxShadow: "3px 3px 0px 0px rgba(var(--shadow-color), 1)",
+        borderColor: "var(--divider)",
+        backgroundColor: "var(--surface-elevated)",
       }}
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 id="advanced-model-heading" className="flex items-center gap-2 text-sm font-black">
-              <LockKeyhole className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <h3 id="advanced-model-heading" className="flex items-center gap-2 text-sm font-semibold">
+              <LockKeyhole className="h-4 w-4 shrink-0" style={{ color: "var(--accent)" }} aria-hidden="true" />
               高级模型
             </h3>
             {access?.enabled ? (
               <span
-                className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-black"
+                className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
                 style={{
-                  borderColor: "var(--settings-selected-border)",
                   backgroundColor: "var(--settings-selected-bg)",
                   color: "var(--settings-selected-text)",
                 }}
@@ -113,31 +109,25 @@ export function AdvancedModelSettings() {
           </p>
         </div>
         {access?.enabled ? (
-          <Button
+          <button
             type="button"
-            size="sm"
-            variant="outline"
-            className="h-10 shrink-0 rounded-lg border-2 px-3 text-xs font-black"
+            className="inline-flex h-10 shrink-0 items-center justify-center rounded-xl px-3.5 text-xs font-semibold transition-[background-color,transform] duration-150 hover:brightness-95 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2"
             style={{
-              borderColor: "var(--border-color)",
-              backgroundColor: "var(--settings-option-bg)",
+              backgroundColor: "var(--surface-subtle)",
               color: "var(--settings-option-text)",
             }}
             disabled={pending}
             onClick={() => void updateAccess()}
           >
             {pending ? "关闭中…" : "关闭高级模型"}
-          </Button>
+          </button>
         ) : access ? (
-          <Button
+          <button
             type="button"
-            size="sm"
-            className="h-10 shrink-0 rounded-lg border-2 px-3 text-xs font-black transition-transform hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5"
+            className="inline-flex h-10 shrink-0 items-center justify-center rounded-xl px-3.5 text-xs font-semibold transition-[background-color,transform] duration-150 hover:brightness-95 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2"
             style={{
-              borderColor: "var(--border-color)",
-              backgroundColor: showUnlock ? "var(--settings-option-bg)" : "var(--btn-new-bg)",
-              color: showUnlock ? "var(--settings-option-text)" : "var(--btn-new-text)",
-              boxShadow: "2px 2px 0px 0px rgba(var(--shadow-color), 1)",
+              backgroundColor: showUnlock ? "var(--surface-subtle)" : "var(--accent-soft)",
+              color: showUnlock ? "var(--settings-option-text)" : "var(--settings-selected-text)",
             }}
             aria-expanded={showUnlock}
             aria-controls="advanced-model-unlock"
@@ -148,7 +138,7 @@ export function AdvancedModelSettings() {
             }}
           >
             {showUnlock ? "取消" : "开启高级模型"}
-          </Button>
+          </button>
         ) : null}
       </div>
 
@@ -159,14 +149,18 @@ export function AdvancedModelSettings() {
             action={endpoint}
             onSubmit={submitPassword}
             aria-labelledby="advanced-model-heading"
-            className="border-t pt-3"
-            style={{ borderColor: "var(--fb-inactive-border)" }}
+            className="border-t pt-3.5"
+            style={{ borderColor: "var(--divider)" }}
           >
-            <label htmlFor="advanced-model-password" className="mb-1.5 block text-xs font-bold" style={{ color: "var(--settings-option-muted)" }}>
+            <label
+              htmlFor="advanced-model-password"
+              className="mb-1.5 block text-xs font-medium"
+              style={{ color: "var(--settings-option-muted)" }}
+            >
               输入解锁密码
             </label>
             <div className="flex flex-wrap items-center gap-2">
-              <Input
+              <input
                 id="advanced-model-password"
                 name="password"
                 type="password"
@@ -176,33 +170,35 @@ export function AdvancedModelSettings() {
                 spellCheck={false}
                 required
                 aria-describedby="advanced-model-error"
-                className="h-10 min-w-36 flex-1 rounded-lg border-2 text-base sm:max-w-xs"
+                className="h-10 min-w-36 flex-1 rounded-xl border px-3.5 text-base transition-[border-color,box-shadow] duration-150 focus:outline-none focus:ring-2 focus:ring-[var(--composer-ring)] disabled:cursor-not-allowed disabled:opacity-50 sm:max-w-xs"
                 style={{
-                  borderColor: "var(--border-color)",
+                  borderColor: "var(--input-border)",
                   backgroundColor: "var(--settings-option-bg)",
                   color: "var(--settings-option-text)",
                 }}
               />
-              <Button
+              <button
                 type="submit"
-                size="sm"
-                className="h-10 shrink-0 rounded-lg border-2 px-4 text-xs font-black transition-transform hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5"
+                className="inline-flex h-10 shrink-0 items-center justify-center rounded-xl px-4 text-xs font-semibold transition-[background-color,transform] duration-150 hover:brightness-95 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2"
                 style={{
-                  borderColor: "var(--border-color)",
-                  backgroundColor: "var(--btn-send-bg)",
-                  color: "var(--btn-action-text)",
-                  boxShadow: "2px 2px 0px 0px rgba(var(--shadow-color), 1)",
+                  backgroundColor: "var(--accent)",
+                  color: "var(--accent-text)",
                 }}
                 disabled={pending}
               >
                 {pending ? "验证中…" : "解锁"}
-              </Button>
+              </button>
             </div>
           </form>
         ) : null}
       </div>
 
-      <p id="advanced-model-error" role="alert" className="text-xs font-bold text-red-600 empty:hidden dark:text-red-400">
+      <p
+        id="advanced-model-error"
+        role="alert"
+        className="text-xs font-medium empty:hidden"
+        style={{ color: "var(--hot-badge-bg)" }}
+      >
         {error}
       </p>
     </section>

@@ -35,6 +35,7 @@ describe("chat mode prompts", () => {
     );
 
     expect(result).toContain("阿荒");
+    expect(result).toContain("常规文字回复默认都要使用该称呼");
     expect(result).toContain("自然使用该称呼");
   });
 

@@ -1,188 +1,407 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
-/* ── Theme: Sunflower (default) ── */
+/* ── Theme: Sunflower -> Mint Coral (方案 A 默认：薄荷珊瑚) ── */
 :root,
 [data-theme="sunflower"] {
-  /* Page */
-  --page-bg: #f0f0f0;
-  --page-dot: #000000;
-  /* Header */
-  --header-bg: #fde047;
-  --header-text: #000000;
-  --header-subtitle: rgba(0, 0, 0, 0.6);
-  --header-tag-bg: #000000;
-  --header-tag-text: #ffffff;
-  /* Border & Shadow */
-  --border-color: #000000;
-  --shadow-color: 0, 0, 0;
+  /* Core Borderless Surfaces */
+  --page-bg: #fafbf9;
+  --page-dot: transparent;
+  --sidebar-bg: #edf4f0;
+  --sidebar-hover: rgba(28, 38, 35, 0.05);
+  --sidebar-active-bg: #dcebe3;
+  --sidebar-active-text: #182b23;
+  --surface-canvas: #fafbf9;
+  --surface-elevated: #ffffff;
+  --surface-subtle: #eff3ef;
+  --divider: rgba(28, 38, 35, 0.07);
+  --blob-bg: #e1efe7;
+  --mascot-shell: #ffffff;
+  --mascot-shade: #e9f0ec;
+  --mascot-face: #253f32;
+  --mascot-ear: #73b58f;
+  --mascot-eye: #ffffff;
+  --mascot-cheek: #f39c82;
+
+  /* Accent */
+  --accent: #e86f4c;
+  --accent-hover: #d85f3c;
+  --accent-text: #ffffff;
+  --accent-soft: #fde8e0;
+
+  /* Header (seamless tonal) */
+  --header-bg: #fafbf9;
+  --header-text: #1c2623;
+  --header-subtitle: #5c6d67;
+  --header-tag-bg: #dcebe2;
+  --header-tag-text: #224234;
+
+  /* Borders & Soft Shadows */
+  --border-color: rgba(28, 38, 35, 0.11);
+  --shadow-color: 28, 44, 38;
+  --shadow-soft: 0 8px 28px -6px rgba(28, 44, 38, 0.09), 0 2px 6px rgba(28, 44, 38, 0.04);
+  --shadow-modal: 0 20px 50px -12px rgba(28, 44, 38, 0.18), 0 4px 12px rgba(28, 44, 38, 0.06);
+  --composer-ring: rgba(232, 111, 76, 0.22);
+
   /* Card */
   --card-bg: #ffffff;
-  --card-content-bg: #ffffff;
-  --card-footer-bg: #f9fafb;
+  --card-content-bg: #fafbf9;
+  --card-footer-bg: #f1f4ef;
+
   /* User bubble */
-  --user-avatar-bg: #60a5fa;
-  --user-bubble-bg: #dbeafe;
-  --user-bubble-text: #1e3a5f;
-  /* AI bubble */
-  --ai-avatar-bg: #f87171;
-  --ai-bubble-bg: #ffffff;
-  --ai-bubble-text: #000000;
-  /* Input */
+  --user-avatar-bg: #fde8e0;
+  --user-bubble-bg: #fce6dc;
+  --user-bubble-text: #332019;
+
+  /* AI bubble (soft borderless tint) */
+  --ai-avatar-bg: #e1efe7;
+  --ai-bubble-bg: #f1f4ef;
+  --ai-bubble-text: #1c2623;
+
+  /* Input & Composer tools */
   --input-bg: #ffffff;
-  --input-border: #000000;
-  --input-text: #000000;
-  --input-placeholder: #9ca3af;
-  --input-focus-ring: #000000;
+  --input-border: rgba(28, 38, 35, 0.09);
+  --input-text: #1c2623;
+  --input-placeholder: #83948d;
+  --input-focus-ring: #e86f4c;
+  --tool-bg: #e6f0eb;
+  --tool-text: #3d594e;
+
   /* Scrollbar */
-  --scrollbar-track: #f3f4f6;
-  --scrollbar-thumb: #fde047;
-  --scrollbar-thumb-hover: #facc15;
+  --scrollbar-track: transparent;
+  --scrollbar-thumb: rgba(28, 38, 35, 0.16);
+  --scrollbar-thumb-hover: rgba(28, 38, 35, 0.28);
+
   /* Loading */
-  --loading-bg: #f3f4f6;
-  --loading-search-bg: #eff6ff;
-  --loading-search-avatar: #60a5fa;
-  /* Quick prompt colors */
-  --qp-1: #c084fc;
-  --qp-2: #fb923c;
-  --qp-3: #4ade80;
-  --qp-4: #f472b6;
-  /* Hot badge */
-  --hot-badge-bg: #ef4444;
+  --loading-bg: #eff3ef;
+  --loading-search-bg: #eaf4f3;
+  --loading-search-avatar: #2c968b;
+
+  /* Quick prompt pastel surfaces & icons */
+  --qp-1: #fdf0ea;
+  --qp-2: #eaf6f4;
+  --qp-3: #fdf6e2;
+  --qp-4: #f2effc;
+  --qp-1-icon: #df6c4a;
+  --qp-2-icon: #2c968b;
+  --qp-3-icon: #c9921a;
+  --qp-4-icon: #7c62c7;
+
+  /* Status & badges */
+  --hot-badge-bg: #dc5b48;
   --hot-badge-text: #ffffff;
-  /* Sparkle */
-  --sparkle-color: #facc15;
+  --sparkle-color: #e86f4c;
+
   /* Inline code */
-  --inline-code-bg: #e5e7eb;
-  --inline-code-text: #db2777;
-  --inline-code-border: #d1d5db;
-  /* Feedback active */
-  --fb-helpful-bg: #4ade80;
-  --fb-unclear-bg: #fb923c;
-  --fb-inactive-bg: #ffffff;
-  --fb-inactive-text: #374151;
-  --fb-inactive-border: #d1d5db;
+  --inline-code-bg: #e8eee9;
+  --inline-code-text: #224234;
+  --inline-code-border: rgba(28, 38, 35, 0.08);
+
+  /* Feedback & Quiz states */
+  --fb-helpful-bg: #dff2e7;
+  --fb-unclear-bg: #fdecd2;
+  --fb-inactive-bg: #eff3ef;
+  --fb-inactive-text: #4c5e58;
+  --fb-inactive-border: rgba(28, 38, 35, 0.09);
+  --quiz-correct-bg: #dff2e7;
+  --quiz-correct-text: #184e35;
+
   /* Source link */
-  --source-bg: #eff6ff;
-  --source-text: #1d4ed8;
-  --source-border: #bfdbfe;
-  --source-hover-bg: #dbeafe;
-  --source-hover-border: #93c5fd;
-  /* Btn colors */
-  --btn-image-bg: #c084fc;
-  --btn-image-hover: #a855f7;
-  --btn-voice-bg: #22d3ee;
-  --btn-voice-hover: #06b6d4;
-  --btn-send-bg: #4ade80;
-  --btn-send-hover: #22c55e;
-  --btn-new-bg: #ffffff;
-  --btn-new-hover: #fce7f3;
-  --btn-new-text: #000000;
+  --source-bg: #e6f0eb;
+  --source-text: #225444;
+  --source-border: rgba(34, 84, 68, 0.14);
+  --source-hover-bg: #d9eae2;
+  --source-hover-border: rgba(34, 84, 68, 0.24);
+
+  /* Action button colors */
+  --btn-image-bg: #e6f0eb;
+  --btn-image-hover: #d8e7e0;
+  --btn-voice-bg: #e6f0eb;
+  --btn-voice-hover: #d8e7e0;
+  --btn-send-bg: #e86f4c;
+  --btn-send-hover: #d85f3c;
+  --btn-new-bg: #e86f4c;
+  --btn-new-hover: #d85f3c;
+  --btn-new-text: #ffffff;
+
   /* Conversation settings */
-  --settings-panel-bg: #ffffff;
-  --settings-option-bg: #fffdf2;
-  --settings-option-text: #171717;
-  --settings-option-muted: #52525b;
-  --settings-selected-bg: #fff3bf;
-  --settings-selected-border: #ca8a04;
-  --settings-selected-text: #422006;
-  --settings-selected-muted: #713f12;
-  --settings-selected-badge-bg: #facc15;
-  --settings-selected-badge-text: #171717;
-  /* Logo icon */
-  --logo-bg: #000000;
-  --logo-icon: #fde047;
-  --logo-shadow: rgba(255, 255, 255, 1);
-  /* HOT badge text */
-  --foreground: #171717;
-  --background: #ffffff;
-  /* Prompt card text is always black for sunflower */
-  --prompt-card-text: #000000;
-  --prompt-card-icon-bg: #ffffff;
-  --btn-action-text: #000000;
+  --settings-panel-bg: #fafbf9;
+  --settings-option-bg: #f1f4ef;
+  --settings-option-text: #1c2623;
+  --settings-option-muted: #5c6d67;
+  --settings-selected-bg: #fde8e0;
+  --settings-selected-border: #e86f4c;
+  --settings-selected-text: #7b3019;
+  --settings-selected-muted: #9b4b32;
+  --settings-selected-badge-bg: #e86f4c;
+  --settings-selected-badge-text: #ffffff;
+
+  /* Logo & prompt text */
+  --logo-bg: #e86f4c;
+  --logo-icon: #ffffff;
+  --logo-shadow: rgba(232, 111, 76, 0.25);
+  --foreground: #1c2623;
+  --background: #fafbf9;
+  --prompt-card-text: #1c2623;
+  --prompt-card-icon-bg: rgba(255, 255, 255, 0.72);
+  --btn-action-text: #ffffff;
 }
 
-/* ── Theme: Ocean (midnight trench + bioluminescence) ── */
+/* ── Theme: Peach -> Warm Peach Afternoon (方案 A：暖桃午后) ── */
+[data-theme="peach"] {
+  --page-bg: #fffaf7;
+  --page-dot: transparent;
+  --sidebar-bg: #fcece4;
+  --sidebar-hover: rgba(74, 38, 24, 0.05);
+  --sidebar-active-bg: #f7dcd0;
+  --sidebar-active-text: #3a1f16;
+  --surface-canvas: #fffaf7;
+  --surface-elevated: #ffffff;
+  --surface-subtle: #f5eee9;
+  --divider: rgba(58, 31, 22, 0.07);
+  --blob-bg: #f9dfd5;
+  --mascot-shell: #ffffff;
+  --mascot-shade: #f3ebe4;
+  --mascot-face: #3a4a2a;
+  --mascot-ear: #84b47a;
+  --mascot-eye: #ffffff;
+  --mascot-cheek: #f59c82;
+
+  --accent: #ea714d;
+  --accent-hover: #d8603c;
+  --accent-text: #ffffff;
+  --accent-soft: #fde5db;
+
+  --header-bg: #fffaf7;
+  --header-text: #231e1d;
+  --header-subtitle: #6e5f5a;
+  --header-tag-bg: #dfe6cf;
+  --header-tag-text: #32401f;
+
+  --border-color: rgba(58, 31, 22, 0.11);
+  --shadow-color: 84, 48, 32;
+  --shadow-soft: 0 8px 28px -6px rgba(84, 48, 32, 0.09), 0 2px 6px rgba(84, 48, 32, 0.04);
+  --shadow-modal: 0 20px 50px -12px rgba(84, 48, 32, 0.18), 0 4px 12px rgba(84, 48, 32, 0.06);
+  --composer-ring: rgba(234, 113, 77, 0.22);
+
+  --card-bg: #ffffff;
+  --card-content-bg: #fffaf7;
+  --card-footer-bg: #f1f0e8;
+
+  --user-avatar-bg: #fde5db;
+  --user-bubble-bg: #fad9cb;
+  --user-bubble-text: #361d14;
+
+  --ai-avatar-bg: #f9dfd5;
+  --ai-bubble-bg: #f1f0e8;
+  --ai-bubble-text: #231e1d;
+
+  --input-bg: #ffffff;
+  --input-border: rgba(58, 31, 22, 0.09);
+  --input-text: #231e1d;
+  --input-placeholder: #94847e;
+  --input-focus-ring: #ea714d;
+  --tool-bg: #e6f2ed;
+  --tool-text: #3f6358;
+
+  --scrollbar-track: transparent;
+  --scrollbar-thumb: rgba(58, 31, 22, 0.16);
+  --scrollbar-thumb-hover: rgba(58, 31, 22, 0.28);
+
+  --loading-bg: #f5eee9;
+  --loading-search-bg: #e9f4f0;
+  --loading-search-avatar: #2d9a8e;
+
+  --qp-1: #fdece6;
+  --qp-2: #e7f6f4;
+  --qp-3: #fef7e0;
+  --qp-4: #ebf4ea;
+  --qp-1-icon: #df6c4a;
+  --qp-2-icon: #2d9a8e;
+  --qp-3-icon: #cc9518;
+  --qp-4-icon: #4f9458;
+
+  --hot-badge-bg: #dc5b48;
+  --hot-badge-text: #ffffff;
+  --sparkle-color: #ea714d;
+
+  --inline-code-bg: #ece8de;
+  --inline-code-text: #32401f;
+  --inline-code-border: rgba(58, 31, 22, 0.08);
+
+  --fb-helpful-bg: #e2f2e4;
+  --fb-unclear-bg: #fdedd4;
+  --fb-inactive-bg: #f5eee9;
+  --fb-inactive-text: #5f504b;
+  --fb-inactive-border: rgba(58, 31, 22, 0.09);
+  --quiz-correct-bg: #e2f2e4;
+  --quiz-correct-text: #1d4e2d;
+
+  --source-bg: #e9f3ee;
+  --source-text: #295749;
+  --source-border: rgba(41, 87, 73, 0.14);
+  --source-hover-bg: #dcebe4;
+  --source-hover-border: rgba(41, 87, 73, 0.24);
+
+  --btn-image-bg: #e6f2ed;
+  --btn-image-hover: #d8eae2;
+  --btn-voice-bg: #e6f2ed;
+  --btn-voice-hover: #d8eae2;
+  --btn-send-bg: #ea714d;
+  --btn-send-hover: #d8603c;
+  --btn-new-bg: #ea714d;
+  --btn-new-hover: #d8603c;
+  --btn-new-text: #ffffff;
+
+  --settings-panel-bg: #fffaf7;
+  --settings-option-bg: #f5eee9;
+  --settings-option-text: #231e1d;
+  --settings-option-muted: #6e5f5a;
+  --settings-selected-bg: #fde5db;
+  --settings-selected-border: #ea714d;
+  --settings-selected-text: #7d311a;
+  --settings-selected-muted: #9e4d33;
+  --settings-selected-badge-bg: #ea714d;
+  --settings-selected-badge-text: #ffffff;
+
+  --logo-bg: #ea714d;
+  --logo-icon: #ffffff;
+  --logo-shadow: rgba(234, 113, 77, 0.25);
+  --foreground: #231e1d;
+  --background: #fffaf7;
+  --prompt-card-text: #231e1d;
+  --prompt-card-icon-bg: rgba(255, 255, 255, 0.72);
+  --btn-action-text: #ffffff;
+}
+
+/* ── Theme: Ocean -> Quiet Moss Night (方案 A 暗色：静夜苔藓) ── */
 [data-theme="ocean"] {
-  --page-bg: #06131f;
-  --page-dot: #173047;
-  --header-bg: #5bd9e8;
-  --header-text: #07202c;
-  --header-subtitle: rgba(7, 32, 44, 0.68);
-  --header-tag-bg: #0c3443;
-  --header-tag-text: #d8f7fb;
-  --border-color: #020c14;
-  --shadow-color: 2, 12, 20;
-  --card-bg: #0b1b2a;
-  --card-content-bg: #10263a;
-  --card-footer-bg: #091927;
-  --user-avatar-bg: #5bd9e8;
-  --user-bubble-bg: #b9edf2;
-  --user-bubble-text: #09202d;
-  --ai-avatar-bg: #80edcc;
-  --ai-bubble-bg: #17344a;
-  --ai-bubble-text: #eefbff;
-  --input-bg: #132e43;
-  --input-border: #020c14;
-  --input-text: #eefbff;
-  --input-placeholder: #86a9b9;
-  --input-focus-ring: #5bd9e8;
-  --scrollbar-track: #0b1b2a;
-  --scrollbar-thumb: #3fb9cb;
-  --scrollbar-thumb-hover: #5bd9e8;
-  --loading-bg: #17344a;
-  --loading-search-bg: #123c4d;
-  --loading-search-avatar: #80edcc;
-  --qp-1: #5bd9e8;
-  --qp-2: #9bd8ea;
-  --qp-3: #80edcc;
-  --qp-4: #b8c4ff;
-  --hot-badge-bg: #ffb86b;
-  --hot-badge-text: #241405;
-  --sparkle-color: #5bd9e8;
-  --inline-code-bg: #0d2233;
-  --inline-code-text: #80edcc;
-  --inline-code-border: #28506a;
-  --fb-helpful-bg: #80edcc;
-  --fb-unclear-bg: #ffb86b;
-  --fb-inactive-bg: #132e43;
-  --fb-inactive-text: #c8e6ef;
-  --fb-inactive-border: #28506a;
-  --source-bg: #102f43;
-  --source-text: #71e4ef;
-  --source-border: #285e72;
-  --source-hover-bg: #16425a;
-  --source-hover-border: #5bd9e8;
-  --btn-image-bg: #a8b8ff;
-  --btn-image-hover: #92a4f0;
-  --btn-voice-bg: #5bd9e8;
-  --btn-voice-hover: #3fb9cb;
-  --btn-send-bg: #80edcc;
-  --btn-send-hover: #5fd7b9;
-  --btn-new-bg: #132e43;
-  --btn-new-hover: #1a3c55;
-  --btn-new-text: #d6f4fa;
-  --settings-panel-bg: #10263a;
-  --settings-option-bg: #132e43;
-  --settings-option-text: #eefbff;
-  --settings-option-muted: #abcbd7;
-  --settings-selected-bg: #16495b;
-  --settings-selected-border: #5bd9e8;
-  --settings-selected-text: #f2fdff;
-  --settings-selected-muted: #c5f3f7;
-  --settings-selected-badge-bg: #5bd9e8;
-  --settings-selected-badge-text: #08303d;
-  --logo-bg: #020c14;
-  --logo-icon: #5bd9e8;
-  --logo-shadow: rgba(91, 217, 232, 0.28);
-  --foreground: #eefbff;
-  --background: #06131f;
-  --prompt-card-text: #071923;
-  --prompt-card-icon-bg: #f1fcff;
-  --btn-action-text: #071923;
+  --page-bg: #1b2421;
+  --page-dot: transparent;
+  --sidebar-bg: #161d1b;
+  --sidebar-hover: rgba(255, 255, 255, 0.05);
+  --sidebar-active-bg: #222e2a;
+  --sidebar-active-text: #e7f2ed;
+  --surface-canvas: #1b2421;
+  --surface-elevated: #23302c;
+  --surface-subtle: #232f2b;
+  --divider: rgba(255, 255, 255, 0.07);
+  --blob-bg: #24332e;
+  --mascot-shell: #2d4039;
+  --mascot-shade: #22312c;
+  --mascot-face: #121c18;
+  --mascot-ear: #68b08a;
+  --mascot-eye: #c7eed9;
+  --mascot-cheek: #eb8464;
+
+  --accent: #eb8464;
+  --accent-hover: #f29679;
+  --accent-text: #1c120e;
+  --accent-soft: #3a2822;
+
+  --header-bg: #1b2421;
+  --header-text: #e7efe9;
+  --header-subtitle: #93a69f;
+  --header-tag-bg: #283d33;
+  --header-tag-text: #b7e3cc;
+
+  --border-color: rgba(255, 255, 255, 0.1);
+  --shadow-color: 0, 0, 0;
+  --shadow-soft: 0 10px 28px -6px rgba(0, 0, 0, 0.42);
+  --shadow-modal: 0 24px 54px -12px rgba(0, 0, 0, 0.62);
+  --composer-ring: rgba(235, 132, 100, 0.28);
+
+  --card-bg: #222d29;
+  --card-content-bg: #1b2421;
+  --card-footer-bg: #232f2b;
+
+  --user-avatar-bg: #3a2822;
+  --user-bubble-bg: #3b2a24;
+  --user-bubble-text: #fbe8e1;
+
+  --ai-avatar-bg: #24332e;
+  --ai-bubble-bg: #222d29;
+  --ai-bubble-text: #e7efe9;
+
+  --input-bg: #23302c;
+  --input-border: rgba(255, 255, 255, 0.09);
+  --input-text: #e7efe9;
+  --input-placeholder: #839790;
+  --input-focus-ring: #eb8464;
+  --tool-bg: #2c3b36;
+  --tool-text: #a5bfb6;
+
+  --scrollbar-track: transparent;
+  --scrollbar-thumb: rgba(255, 255, 255, 0.16);
+  --scrollbar-thumb-hover: rgba(255, 255, 255, 0.28);
+
+  --loading-bg: #232f2b;
+  --loading-search-bg: #1e312f;
+  --loading-search-avatar: #59bfb3;
+
+  --qp-1: #2f2523;
+  --qp-2: #1e2e2d;
+  --qp-3: #2e2c21;
+  --qp-4: #282533;
+  --qp-1-icon: #eb8464;
+  --qp-2-icon: #59bfb3;
+  --qp-3-icon: #e3b854;
+  --qp-4-icon: #a893e3;
+
+  --hot-badge-bg: #e06b58;
+  --hot-badge-text: #1c100e;
+  --sparkle-color: #eb8464;
+
+  --inline-code-bg: #293732;
+  --inline-code-text: #b7e3cc;
+  --inline-code-border: rgba(255, 255, 255, 0.09);
+
+  --fb-helpful-bg: #1d3d30;
+  --fb-unclear-bg: #3b3020;
+  --fb-inactive-bg: #26332f;
+  --fb-inactive-text: #adc0b9;
+  --fb-inactive-border: rgba(255, 255, 255, 0.09);
+  --quiz-correct-bg: #1d3d30;
+  --quiz-correct-text: #a0e6c7;
+
+  --source-bg: #213430;
+  --source-text: #93d6c5;
+  --source-border: rgba(147, 214, 197, 0.18);
+  --source-hover-bg: #29413c;
+  --source-hover-border: rgba(147, 214, 197, 0.32);
+
+  --btn-image-bg: #2c3b36;
+  --btn-image-hover: #354741;
+  --btn-voice-bg: #2c3b36;
+  --btn-voice-hover: #354741;
+  --btn-send-bg: #eb8464;
+  --btn-send-hover: #f29679;
+  --btn-new-bg: #eb8464;
+  --btn-new-hover: #f29679;
+  --btn-new-text: #1c120e;
+
+  --settings-panel-bg: #1b2421;
+  --settings-option-bg: #232f2b;
+  --settings-option-text: #e7efe9;
+  --settings-option-muted: #93a69f;
+  --settings-selected-bg: #3a2822;
+  --settings-selected-border: #eb8464;
+  --settings-selected-text: #fbe8e1;
+  --settings-selected-muted: #e6baa9;
+  --settings-selected-badge-bg: #eb8464;
+  --settings-selected-badge-text: #1c120e;
+
+  --logo-bg: #eb8464;
+  --logo-icon: #1c120e;
+  --logo-shadow: rgba(235, 132, 100, 0.25);
+  --foreground: #e7efe9;
+  --background: #1b2421;
+  --prompt-card-text: #e7efe9;
+  --prompt-card-icon-bg: rgba(255, 255, 255, 0.07);
+  --btn-action-text: #1c120e;
 }
 
-/* Force prose to inherit text color in Ocean dark theme */
+/* Force prose to inherit calm readable text color in Ocean dark theme */
 [data-theme="ocean"] .prose {
   --tw-prose-body: var(--ai-bubble-text);
   --tw-prose-headings: var(--ai-bubble-text);
@@ -194,89 +413,9 @@
   --tw-prose-quote-borders: var(--border-color);
   --tw-prose-th-borders: var(--border-color);
   --tw-prose-td-borders: var(--fb-inactive-border);
-  --tw-prose-code: #80edcc;
-  --tw-prose-pre-bg: #071522;
-  --tw-prose-pre-code: #c8e6ef;
-}
-
-/* ── Theme: Peach (inspired by Happy Hues #7) ── */
-[data-theme="peach"] {
-  --page-bg: #fec7d7;
-  --page-dot: #f5b0c3;
-  --header-bg: #fffffe;
-  --header-text: #0e172c;
-  --header-subtitle: rgba(14, 23, 44, 0.7);
-  --header-tag-bg: #a786df;
-  --header-tag-text: #fffffe;
-  --border-color: #0e172c;
-  --shadow-color: 14, 23, 44;
-  --card-bg: #f9f8fc;
-  --card-content-bg: #f9f8fc;
-  --card-footer-bg: #d9d4e7;
-  --user-avatar-bg: #a786df;
-  --user-bubble-bg: #d9d4e7;
-  --user-bubble-text: #0e172c;
-  --ai-avatar-bg: #0e172c;
-  --ai-bubble-bg: #fffffe;
-  --ai-bubble-text: #0e172c;
-  --input-bg: #fffffe;
-  --input-border: #0e172c;
-  --input-text: #0e172c;
-  --input-placeholder: #8a8fad;
-  --input-focus-ring: #a786df;
-  --scrollbar-track: #d9d4e7;
-  --scrollbar-thumb: #a786df;
-  --scrollbar-thumb-hover: #8b6cc4;
-  --loading-bg: #d9d4e7;
-  --loading-search-bg: #fec7d7;
-  --loading-search-avatar: #a786df;
-  --qp-1: #fec7d7;
-  --qp-2: #d9d4e7;
-  --qp-3: #a786df;
-  --qp-4: #f9f8fc;
-  --hot-badge-bg: #a786df;
-  --hot-badge-text: #fffffe;
-  --sparkle-color: #a786df;
-  --inline-code-bg: #d9d4e7;
-  --inline-code-text: #0e172c;
-  --inline-code-border: #c4bdd8;
-  --fb-helpful-bg: #a786df;
-  --fb-unclear-bg: #fec7d7;
-  --fb-inactive-bg: #f9f8fc;
-  --fb-inactive-text: #0e172c;
-  --fb-inactive-border: #d9d4e7;
-  --source-bg: #d9d4e7;
-  --source-text: #0e172c;
-  --source-border: #c4bdd8;
-  --source-hover-bg: #c4bdd8;
-  --source-hover-border: #a786df;
-  --btn-image-bg: #a786df;
-  --btn-image-hover: #8b6cc4;
-  --btn-voice-bg: #a786df;
-  --btn-voice-hover: #8b6cc4;
-  --btn-send-bg: #a786df;
-  --btn-send-hover: #8b6cc4;
-  --btn-new-bg: #f9f8fc;
-  --btn-new-hover: #d9d4e7;
-  --btn-new-text: #0e172c;
-  --settings-panel-bg: #f9f8fc;
-  --settings-option-bg: #fffffe;
-  --settings-option-text: #0e172c;
-  --settings-option-muted: #596275;
-  --settings-selected-bg: #eee9fb;
-  --settings-selected-border: #7c5ac7;
-  --settings-selected-text: #2f2355;
-  --settings-selected-muted: #57437e;
-  --settings-selected-badge-bg: #a786df;
-  --settings-selected-badge-text: #fffffe;
-  --logo-bg: #a786df;
-  --logo-icon: #fffffe;
-  --logo-shadow: rgba(167, 134, 223, 0.4);
-  --foreground: #0e172c;
-  --background: #fec7d7;
-  --prompt-card-text: #0e172c;
-  --prompt-card-icon-bg: #fffffe;
-  --btn-action-text: #fffffe;
+  --tw-prose-code: var(--inline-code-text);
+  --tw-prose-pre-bg: #141c19;
+  --tw-prose-pre-code: #d4e4de;
 }
 
 /* ── Tailwind theme bridge ── */
@@ -289,17 +428,26 @@
 
 /* ── Body ── */
 body {
-  background-color: var(--page-bg);
-  background-image: radial-gradient(var(--page-dot) 1px, transparent 1px);
-  background-size: 20px 20px;
+  background-color: var(--surface-canvas);
   color: var(--foreground);
   font-family: var(--font-noto-sans-sc), "Noto Sans SC", "PingFang SC",
     "Microsoft YaHei", sans-serif;
 }
 
-/* Mobile chat fills the visual viewport; desktop keeps the floating card. */
+/* Borderless full-viewport shell */
 .chat-shell {
   --chat-shell-shadow: none;
+}
+
+/* Floating composer focus halo */
+.chat-composer {
+  background-color: var(--surface-elevated);
+  box-shadow: var(--shadow-soft);
+  transition: box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms ease;
+}
+.chat-composer:focus-within {
+  box-shadow: var(--shadow-soft), 0 0 0 3px var(--composer-ring);
 }
 
 /* Mixed replies give cards room without stretching prose across the full panel. */
@@ -313,18 +461,13 @@ body {
   margin-bottom: 0;
 }
 
-@media (min-width: 768px) {
-  .chat-shell {
-    --chat-shell-shadow: 8px 8px 0 0 rgba(var(--shadow-color), 1);
-  }
-}
-
 /* Keep reply dividers closer to the surrounding text than prose defaults. */
 .markdown-content hr {
   margin-block: 1.25em;
+  border-color: var(--divider);
 }
 
-/* ── Markdown ordered lists ── */
+/* ── Markdown ordered lists (soft borderless step pills) ── */
 .markdown-content ol {
   list-style: none;
   counter-reset: markdown-step;
@@ -335,38 +478,36 @@ body {
   position: relative;
   counter-increment: markdown-step;
   min-height: 1.75rem;
-  padding-inline-start: 2.35rem;
+  padding-inline-start: 2.25rem;
 }
 
 .markdown-content ol > li::before {
   position: absolute;
-  top: 0.12em;
+  top: 0.14em;
   left: 0;
   display: inline-grid;
-  min-width: 1.55rem;
-  height: 1.55rem;
+  min-width: 1.5rem;
+  height: 1.5rem;
   padding: 0 0.25rem;
   place-items: center;
   content: counter(markdown-step);
-  color: var(--header-text);
+  color: var(--header-tag-text);
   font-family: var(--font-geist-mono), ui-monospace, monospace;
   font-size: 0.72rem;
-  font-weight: 900;
+  font-weight: 700;
   line-height: 1;
-  background: var(--header-bg);
-  border: 2px solid var(--border-color);
-  border-radius: 0.45rem;
-  box-shadow: 2px 2px 0 rgba(var(--shadow-color), 1);
+  background: var(--header-tag-bg);
+  border-radius: 999px;
 }
 
 .markdown-content ol > li::after {
   position: absolute;
-  top: 1.95rem;
-  bottom: -0.5rem;
+  top: 1.9rem;
+  bottom: -0.45rem;
   left: 0.72rem;
-  width: 2px;
+  width: 1.5px;
   content: "";
-  background: var(--fb-inactive-border);
+  background: var(--divider);
 }
 
 .markdown-content ol > li:last-child::after {
@@ -434,42 +575,6 @@ body {
 .quiz-option-status { min-height: 2.8em; }
 
 /* ── Animations ── */
-@keyframes float {
-
-  0%,
-  100% {
-    transform: translateY(0px);
-  }
-
-  50% {
-    transform: translateY(-20px);
-  }
-}
-
-.float-1 {
-  animation: float 3s ease-in-out infinite;
-}
-
-.float-2 {
-  animation: float 4s ease-in-out infinite 0.5s;
-}
-
-.float-3 {
-  animation: float 3.5s ease-in-out infinite 1s;
-}
-
-.float-4 {
-  animation: float 3.2s ease-in-out infinite 0.3s;
-}
-
-.float-5 {
-  animation: float 3.8s ease-in-out infinite 0.8s;
-}
-
-.float-6 {
-  animation: float 3.6s ease-in-out infinite 1.2s;
-}
-
 @keyframes status-search-sweep {
   0% { transform: translate(-11px, 9px) rotate(-18deg); }
   50% { transform: translate(10px, -8px) rotate(10deg); }
@@ -584,16 +689,15 @@ body {
   width: 5px;
   height: 5px;
   border-radius: 999px;
-  border: 1px solid var(--border-color);
   animation: favorite-sparkle-burst 520ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-.favorite-sparkles > span:nth-child(1) { --dx: 0px; --dy: -20px; background: var(--qp-2); }
-.favorite-sparkles > span:nth-child(2) { --dx: 17px; --dy: -10px; background: var(--header-bg); }
-.favorite-sparkles > span:nth-child(3) { --dx: 17px; --dy: 10px; background: var(--qp-4); }
-.favorite-sparkles > span:nth-child(4) { --dx: 0px; --dy: 20px; background: var(--btn-send-bg); }
-.favorite-sparkles > span:nth-child(5) { --dx: -17px; --dy: 10px; background: var(--header-bg); }
-.favorite-sparkles > span:nth-child(6) { --dx: -17px; --dy: -10px; background: var(--qp-2); }
+.favorite-sparkles > span:nth-child(1) { --dx: 0px; --dy: -20px; background: var(--qp-1-icon); }
+.favorite-sparkles > span:nth-child(2) { --dx: 17px; --dy: -10px; background: var(--qp-3-icon); }
+.favorite-sparkles > span:nth-child(3) { --dx: 17px; --dy: 10px; background: var(--qp-4-icon); }
+.favorite-sparkles > span:nth-child(4) { --dx: 0px; --dy: 20px; background: var(--qp-2-icon); }
+.favorite-sparkles > span:nth-child(5) { --dx: -17px; --dy: 10px; background: var(--accent); }
+.favorite-sparkles > span:nth-child(6) { --dx: -17px; --dy: -10px; background: var(--qp-3-icon); }
 
 @media (hover: hover) and (pointer: fine) {
   .favorite-btn:hover:not(:disabled) .favorite-label-wrap,
@@ -642,9 +746,7 @@ body {
     align-items: center;
     justify-content: center;
     padding: 1rem;
-    background-color: var(--page-bg);
-    background-image: radial-gradient(var(--page-dot) 1px, transparent 1px);
-    background-size: 20px 20px;
+    background-color: var(--surface-canvas);
   }
 }
 
@@ -675,29 +777,24 @@ body {
   }
 }
 
-/* ── Custom Scrollbar (neo-brutalism) ── */
-
-/* Firefox */
+/* ── Soft Minimal Scrollbar ── */
 * {
   scrollbar-width: thin;
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 }
 
-/* WebKit */
 ::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
   background: var(--scrollbar-track);
-  border-left: 2px solid var(--border-color);
 }
 
 ::-webkit-scrollbar-thumb {
   background: var(--scrollbar-thumb);
-  border: 2px solid var(--border-color);
-  border-radius: 0;
+  border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
@@ -705,5 +802,5 @@ body {
 }
 
 ::-webkit-scrollbar-corner {
-  background: var(--scrollbar-track);
+  background: transparent;
 }

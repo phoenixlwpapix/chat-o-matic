@@ -1,8 +1,7 @@
 "use client";
 
-import { createContext, isValidElement, useContext, useState, type ComponentProps } from "react";
+import { createContext, isValidElement, useContext, type ComponentProps } from "react";
 import dynamic from "next/dynamic";
-import { Check, Copy } from "lucide-react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import remarkCjkFriendly from "remark-cjk-friendly/parseOnly";
@@ -27,13 +26,12 @@ const LazySyntaxHighlight = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="min-h-24 rounded-lg border-2 bg-gray-900" />
+      <div className="min-h-24 overflow-hidden rounded-2xl border border-[var(--divider)] bg-[#1d2421]" />
     ),
   },
 );
 
 function MarkdownCode({ className, children, ...props }: React.ComponentProps<"code">) {
-  const [copied, setCopied] = useState(false);
   const match = /language-(\w+)/.exec(className ?? "");
   const language = match?.[1] ?? "";
   const code = String(children).replace(/\n$/, "");
@@ -41,12 +39,7 @@ function MarkdownCode({ className, children, ...props }: React.ComponentProps<"c
   if (!className) {
     return (
       <code
-        className="px-1.5 py-0.5 rounded text-sm font-mono border"
-        style={{
-          backgroundColor: "var(--inline-code-bg)",
-          color: "var(--inline-code-text)",
-          borderColor: "var(--inline-code-border)",
-        }}
+        className="rounded-md bg-[var(--inline-code-bg)] px-1.5 py-0.5 font-mono text-[0.875em] text-[var(--inline-code-text)] before:content-none after:content-none"
         {...props}
       >
         {children}
@@ -54,41 +47,7 @@ function MarkdownCode({ className, children, ...props }: React.ComponentProps<"c
     );
   }
 
-  const copyCode = async () => {
-    try {
-      await navigator.clipboard.writeText(code);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
-    } catch (error) {
-      console.error("复制代码失败:", error);
-    }
-  };
-
-  return (
-    <div className="relative group my-3">
-      <div className="absolute right-2 top-2 z-10">
-        <button
-          type="button"
-          onClick={copyCode}
-          className="p-1.5 rounded bg-gray-700 hover:bg-gray-600 text-gray-300 hover:text-white transition-colors border border-gray-600"
-          aria-label={copied ? "代码已复制" : "复制代码"}
-          title={copied ? "代码已复制" : "复制代码"}
-        >
-          {copied ? (
-            <Check className="w-4 h-4 text-green-400" />
-          ) : (
-            <Copy className="w-4 h-4" />
-          )}
-        </button>
-      </div>
-      {language ? (
-        <div className="absolute left-3 top-2 z-10 text-xs text-gray-400 font-mono">
-          {language}
-        </div>
-      ) : null}
-      <LazySyntaxHighlight code={code} language={language} />
-    </div>
-  );
+  return <LazySyntaxHighlight code={code} language={language} />;
 }
 
 const MarkdownStreamContext = createContext({ text: "", sourceText: "", isStreaming: false });
@@ -130,10 +89,80 @@ const MarkdownPre: NonNullable<Components["pre"]> = ({ children, node, ...props 
     if (language === "sentence") return <ChatSentence raw={raw} pending={isStreaming && !closed} onFollowUp={onFollowUp} />;
     return <ChatChart raw={raw} pending={isStreaming && !closed} />;
   }
-  return <pre {...props}>{children}</pre>;
+  if (isValidElement<ComponentProps<"code">>(children) && children.props.className) {
+    return <div className="not-prose my-4">{children}</div>;
+  }
+  return (
+    <pre
+      className="my-4 overflow-x-auto rounded-2xl border border-[var(--divider)] bg-[var(--surface-subtle)] px-4 py-3.5 text-sm leading-relaxed text-[var(--ai-bubble-text)] [&_code]:bg-transparent [&_code]:p-0 [&_code]:text-inherit"
+      {...props}
+    >
+      {children}
+    </pre>
+  );
 };
 
-const MARKDOWN_COMPONENTS: Components = { code: MarkdownCode, pre: MarkdownPre, p: MarkdownParagraph };
+const MarkdownBlockquote: NonNullable<Components["blockquote"]> = ({ children, ...props }) => (
+  <blockquote
+    className="my-4 rounded-xl border-l-[3px] border-l-[var(--accent)] bg-[var(--surface-subtle)] py-2.5 pl-4 pr-3.5 not-italic text-[var(--ai-bubble-text)] [&_p]:before:content-none [&_p]:after:content-none [&_p:first-child]:mt-0 [&_p:last-child]:mb-0"
+    {...props}
+  >
+    {children}
+  </blockquote>
+);
+
+const MarkdownTable: NonNullable<Components["table"]> = ({ children, ...props }) => (
+  <div className="my-4 overflow-x-auto rounded-2xl border border-[var(--divider)] bg-[var(--surface-elevated)]">
+    <table className="!my-0 w-full border-collapse text-left text-sm" {...props}>
+      {children}
+    </table>
+  </div>
+);
+
+const MarkdownThead: NonNullable<Components["thead"]> = ({ children, ...props }) => (
+  <thead className="bg-[var(--surface-subtle)]" {...props}>
+    {children}
+  </thead>
+);
+
+const MarkdownTh: NonNullable<Components["th"]> = ({ children, ...props }) => (
+  <th
+    className="border-b border-[var(--divider)] px-3.5 py-2.5 text-xs font-semibold tracking-wide text-[var(--header-text)]"
+    {...props}
+  >
+    {children}
+  </th>
+);
+
+const MarkdownTd: NonNullable<Components["td"]> = ({ children, ...props }) => (
+  <td
+    className="border-b border-[var(--divider)] px-3.5 py-2.5 align-top text-[var(--ai-bubble-text)] [tr:last-child_&]:border-b-0"
+    {...props}
+  >
+    {children}
+  </td>
+);
+
+const MarkdownLink: NonNullable<Components["a"]> = ({ children, ...props }) => (
+  <a
+    className="font-medium text-[var(--source-text)] underline decoration-current/35 underline-offset-4 transition-opacity duration-150 hover:opacity-80"
+    {...props}
+  >
+    {children}
+  </a>
+);
+
+const MARKDOWN_COMPONENTS: Components = {
+  code: MarkdownCode,
+  pre: MarkdownPre,
+  p: MarkdownParagraph,
+  blockquote: MarkdownBlockquote,
+  table: MarkdownTable,
+  thead: MarkdownThead,
+  th: MarkdownTh,
+  td: MarkdownTd,
+  a: MarkdownLink,
+};
 
 export function MarkdownContent({ text, isStreaming = false, quizControls, quizPrefix = "", onFollowUp, storyControls }: { text: string; isStreaming?: boolean; quizControls?: QuizControls; storyControls?: StoryChoiceControls; quizPrefix?: string; onFollowUp?: (prompt: string) => void }) {
   const normalized = normalizeMarkdown(text);

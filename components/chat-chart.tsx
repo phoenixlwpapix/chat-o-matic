@@ -4,7 +4,7 @@ import { useId, useState } from "react";
 import { BarChart3, LineChart, ExternalLink, Table2 } from "lucide-react";
 import { getChartLayout, parseChart, type ChartSpec } from "@/lib/charts";
 
-const COLORS = ["var(--qp-1)", "var(--qp-2)", "var(--qp-3)", "var(--qp-4)"];
+const COLORS = ["var(--qp-1-icon)", "var(--qp-2-icon)", "var(--qp-3-icon)", "var(--qp-4-icon)"];
 const format = (value: number) => new Intl.NumberFormat("zh-CN", { maximumFractionDigits: 4 }).format(value);
 const axisFormat = (value: number) => new Intl.NumberFormat("zh-CN", { notation: "compact", maximumFractionDigits: 1 }).format(value);
 const KINDS = { user: "用户数据", example: "示例数据", reference: "参考数据" };
@@ -36,44 +36,44 @@ function ChartView({ chart }: { chart: ChartSpec }) {
           <title id={titleId}>{chart.title}</title>
           {chart.type === "donut" ? (
             <>
-              <circle cx="190" cy="118" r="74" fill="none" stroke="var(--fb-inactive-border)" strokeWidth="30" />
+              <circle cx="190" cy="118" r="74" fill="none" stroke="var(--surface-subtle)" strokeWidth="28" />
               {chart.data.map((point, index) => {
                 const fraction = point.value / total;
                 const offset = values.slice(0, index).reduce((sum, value) => sum + value, 0) / total;
-                return <circle key={point.label} cx="190" cy="118" r="74" fill="none" stroke={COLORS[index % COLORS.length]} strokeWidth={active === index ? 36 : 30} pathLength="1" strokeDasharray={`${fraction} ${1 - fraction}`} strokeDashoffset={-offset} transform="rotate(-90 190 118)" tabIndex={0} role="img" aria-label={`${point.label}：${format(point.value)}${chart.unit}，${format(fraction * 100)}%`} onFocus={() => setActive(index)} onBlur={() => setActive(null)} onMouseEnter={() => setActive(index)} onMouseLeave={() => setActive(null)} onClick={() => setActive(index)} className="cursor-pointer focus-visible:outline-2">
+                return <circle key={point.label} cx="190" cy="118" r="74" fill="none" stroke={COLORS[index % COLORS.length]} strokeWidth={active === index ? 34 : 28} pathLength="1" strokeDasharray={`${fraction} ${1 - fraction}`} strokeDashoffset={-offset} transform="rotate(-90 190 118)" tabIndex={0} role="img" aria-label={`${point.label}：${format(point.value)}${chart.unit}，${format(fraction * 100)}%`} onFocus={() => setActive(index)} onBlur={() => setActive(null)} onMouseEnter={() => setActive(index)} onMouseLeave={() => setActive(null)} onClick={() => setActive(index)} className="cursor-pointer transition-[stroke-width] duration-150 focus-visible:outline-2">
                   <title>{`${point.label}：${format(point.value)}${chart.unit}（${format(fraction * 100)}%）`}</title>
                 </circle>;
               })}
-              <text x="190" y="114" textAnchor="middle" fill="currentColor" fontSize="12">合计{chart.unit ? ` · ${chart.unit}` : ""}</text>
-              <text x="190" y="138" textAnchor="middle" fill="currentColor" fontSize="20" fontWeight="900">{axisFormat(total)}</text>
+              <text x="190" y="114" textAnchor="middle" fill="var(--header-subtitle)" fontSize="12">合计{chart.unit ? ` · ${chart.unit}` : ""}</text>
+              <text x="190" y="138" textAnchor="middle" fill="currentColor" fontSize="20" fontWeight="700">{axisFormat(total)}</text>
             </>
           ) : (
             <>
               {[0, 1, 2, 3, 4].map((tick) => {
                 const value = min + (span * tick) / 4;
                 return <g key={tick}>
-                  <line x1={left} x2={right} y1={y(value)} y2={y(value)} stroke="var(--fb-inactive-border)" strokeDasharray="4 4" />
-                  <text x={left - 10} y={y(value) + 4} textAnchor="end" fontSize="11" fill="currentColor">{axisFormat(value)}</text>
+                  <line x1={left} x2={right} y1={y(value)} y2={y(value)} stroke="var(--divider)" strokeDasharray="4 4" />
+                  <text x={left - 10} y={y(value) + 4} textAnchor="end" fontSize="11" fill="var(--header-subtitle)">{axisFormat(value)}</text>
                 </g>;
               })}
-              <line x1={left} x2={right} y1={y(0)} y2={y(0)} stroke="currentColor" />
-              {chart.type === "line" && <polyline points={chart.data.map((point, index) => `${x(index)},${y(point.value)}`).join(" ")} fill="none" stroke="var(--qp-1)" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />}
+              <line x1={left} x2={right} y1={y(0)} y2={y(0)} stroke="var(--border-color)" />
+              {chart.type === "line" && <polyline points={chart.data.map((point, index) => `${x(index)},${y(point.value)}`).join(" ")} fill="none" stroke="var(--qp-1-icon)" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />}
               {chart.data.map((point, index) => {
                 const handlers = { tabIndex: 0, role: "img", "aria-label": `${point.label}：${format(point.value)}${chart.unit}`, onFocus: () => setActive(index), onBlur: () => setActive(null), onMouseEnter: () => setActive(index), onMouseLeave: () => setActive(null), onClick: () => setActive(index) };
                 return <g key={point.label}>
-                  {chart.type === "bar" ? <rect {...handlers} x={x(index) - barWidth / 2} y={Math.min(y(0), y(point.value))} width={barWidth} height={Math.max(2, Math.abs(y(point.value) - y(0)))} rx="3" fill={COLORS[index % COLORS.length]} stroke="currentColor" strokeWidth={active === index ? 2.5 : 1.5} className="cursor-pointer"><title>{`${point.label}：${format(point.value)}${chart.unit}`}</title></rect> : <circle {...handlers} cx={x(index)} cy={y(point.value)} r={active === index ? 6.5 : 4.5} fill="var(--qp-1)" stroke="currentColor" strokeWidth="2" className="cursor-pointer"><title>{`${point.label}：${format(point.value)}${chart.unit}`}</title></circle>}
-                  <text x={x(index)} y={bottom + 24} textAnchor="middle" fontSize="12" fill="currentColor"><title>{point.label}</title>{point.label.length > maxLabelChars ? `${point.label.slice(0, maxLabelChars - 1)}…` : point.label}</text>
+                  {chart.type === "bar" ? <rect {...handlers} x={x(index) - barWidth / 2} y={Math.min(y(0), y(point.value))} width={barWidth} height={Math.max(2, Math.abs(y(point.value) - y(0)))} rx="6" fill={COLORS[index % COLORS.length]} opacity={active === null || active === index ? 1 : 0.55} className="cursor-pointer transition-opacity duration-150 focus-visible:outline-2"><title>{`${point.label}：${format(point.value)}${chart.unit}`}</title></rect> : <circle {...handlers} cx={x(index)} cy={y(point.value)} r={active === index ? 6.5 : 4.5} fill="var(--qp-1-icon)" stroke="var(--surface-elevated)" strokeWidth="2" className="cursor-pointer transition-[r] duration-150 focus-visible:outline-2"><title>{`${point.label}：${format(point.value)}${chart.unit}`}</title></circle>}
+                  <text x={x(index)} y={bottom + 24} textAnchor="middle" fontSize="12" fill="var(--header-subtitle)"><title>{point.label}</title>{point.label.length > maxLabelChars ? `${point.label.slice(0, maxLabelChars - 1)}…` : point.label}</text>
                 </g>;
               })}
             </>
           )}
         </svg>
       </div>
-      <div className="min-h-8 text-center text-xs font-bold" aria-live="polite">
+      <div className={`min-h-8 text-center text-xs font-semibold ${selected ? "text-[var(--ai-bubble-text)]" : "text-[var(--header-subtitle)]"}`} aria-live="polite">
         {selected ? `${selected.label}：${format(selected.value)}${chart.unit}${chart.type === "donut" ? ` · ${format(selected.value / total * 100)}%` : ""}` : "点击或悬停图形查看数值"}
       </div>
-      {chart.type === "donut" && <ul className="m-0 flex list-none flex-wrap justify-center gap-x-4 gap-y-2 p-0 text-xs">
-        {chart.data.map((point, index) => <li key={point.label} className="m-0 flex min-w-0 items-center gap-1.5 p-0"><span className="h-2.5 w-2.5 shrink-0 rounded-sm border" style={{ background: COLORS[index % COLORS.length] }} /><span className="break-all">{point.label} · {format(point.value)}{chart.unit} · {format(point.value / total * 100)}%</span></li>)}
+      {chart.type === "donut" && <ul className="m-0 flex list-none flex-wrap justify-center gap-x-4 gap-y-2 p-0 text-xs text-[var(--header-subtitle)]">
+        {chart.data.map((point, index) => <li key={point.label} className="m-0 flex min-w-0 items-center gap-1.5 p-0"><span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: COLORS[index % COLORS.length] }} /><span className="break-all">{point.label} · {format(point.value)}{chart.unit} · {format(point.value / total * 100)}%</span></li>)}
       </ul>}
     </>
   );
@@ -81,7 +81,7 @@ function ChartView({ chart }: { chart: ChartSpec }) {
 
 export function ChatChart({ raw, pending }: { raw: string; pending: boolean }) {
   const chart = pending ? null : parseChart(raw);
-  if (!chart) return <div className="not-prose my-4 w-full max-w-[752px] rounded-xl border-2 border-dashed p-4 text-sm" role="status" style={{ borderColor: "var(--fb-inactive-border)" }}>
+  if (!chart) return <div className="not-prose my-4 w-full max-w-[752px] rounded-[18px] border border-[var(--divider)] bg-[var(--surface-elevated)] p-4 text-sm text-[var(--header-subtitle)]" role="status">
     {pending ? "图表生成中…" : "这张图的数据格式不完整或不支持，请让助手重新生成图表。"}
   </div>;
 
@@ -93,27 +93,27 @@ function ChartCard({ chart }: { chart: ChartSpec }) {
   const displayedChart = { ...chart, type };
   const layout = getChartLayout(displayedChart);
 
-  return <section className="not-prose my-4 w-full min-w-0 overflow-hidden rounded-xl border-2" aria-label={chart.title} style={{ maxWidth: layout.cardMaxWidth, borderColor: "var(--border-color)", background: "var(--card-bg)", color: "var(--ai-bubble-text)", boxShadow: "3px 3px 0 rgba(var(--shadow-color), 1)" }}>
-    <div className="flex flex-wrap items-start justify-between gap-3 border-b-2 px-3 py-3" style={{ borderColor: "var(--border-color)", background: "var(--card-footer-bg)" }}>
-      <div className="flex min-w-0 flex-1 items-start gap-2"><BarChart3 aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" /><span className="break-words text-sm font-black">{chart.title}</span></div>
-      {chart.type !== "donut" ? <div role="group" aria-label="图表类型" className="flex shrink-0 overflow-hidden rounded-md border-2" style={{ borderColor: "var(--border-color)" }}>
+  return <section className="not-prose my-4 w-full min-w-0 overflow-hidden rounded-[18px] border border-[var(--divider)] bg-[var(--surface-elevated)] text-[var(--ai-bubble-text)]" aria-label={chart.title} style={{ maxWidth: layout.cardMaxWidth, boxShadow: "0 2px 10px -4px rgba(var(--shadow-color), 0.06)" }}>
+    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--divider)] px-4 py-3">
+      <div className="flex min-w-0 flex-1 items-start gap-2"><BarChart3 aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]" /><span className="break-words text-sm font-semibold">{chart.title}</span></div>
+      {chart.type !== "donut" ? <div role="group" aria-label="图表类型" className="flex shrink-0 items-center gap-0.5 rounded-xl bg-[var(--surface-subtle)] p-0.5">
         {(["line", "bar"] as const).map((option) => {
           const selected = type === option;
           const Icon = option === "line" ? LineChart : BarChart3;
-          return <button key={option} type="button" aria-label={option === "line" ? "折线图" : "柱状图"} aria-pressed={selected} onClick={() => setType(option)} className="inline-flex min-h-8 items-center justify-center gap-1 px-2 text-[11px] font-bold transition-colors hover:brightness-95 focus-visible:relative focus-visible:z-10 focus-visible:outline-2 focus-visible:-outline-offset-2" style={{ background: selected ? "var(--header-bg)" : "var(--card-bg)", color: selected ? "var(--header-text)" : "var(--ai-bubble-text)" }}>
+          return <button key={option} type="button" aria-label={option === "line" ? "折线图" : "柱状图"} aria-pressed={selected} onClick={() => setType(option)} className={`inline-flex min-h-7 items-center justify-center gap-1 rounded-[10px] px-2.5 text-xs font-semibold transition-colors duration-150 focus-visible:relative focus-visible:z-10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--accent)] ${selected ? "bg-[var(--surface-elevated)] text-[var(--ai-bubble-text)] shadow-[0_1px_3px_rgba(var(--shadow-color),0.08)]" : "text-[var(--header-subtitle)] hover:text-[var(--ai-bubble-text)]"}`}>
             <Icon aria-hidden="true" className="h-3.5 w-3.5" />{option === "line" ? "折线" : "柱状"}
           </button>;
         })}
       </div> : null}
     </div>
-    <div className="p-3">
-      {chart.unit && chart.type !== "donut" && <div className="text-xs opacity-75">单位：{chart.unit}</div>}
+    <div className="p-4">
+      {chart.unit && chart.type !== "donut" && <div className="text-xs text-[var(--header-subtitle)]">单位：{chart.unit}</div>}
       <ChartView chart={displayedChart} />
-      {chart.source && <a href={chart.source.url} target="_blank" rel="noopener noreferrer" className="mt-3 flex items-center gap-1 break-all text-xs underline" style={{ color: "var(--source-text)" }}>来源：{chart.source.title}<ExternalLink aria-hidden="true" className="h-3 w-3 shrink-0" /></a>}
-      <details className="mt-3 border-t pt-2" style={{ borderColor: "var(--fb-inactive-border)" }}>
-        <summary className="cursor-pointer text-xs font-bold"><Table2 aria-hidden="true" className="mr-1 inline h-3.5 w-3.5" />查看数据</summary>
-        <p className="mb-0 mt-2 text-xs opacity-75">数据类型：{KINDS[chart.dataKind]}</p>
-        <div className="mt-2 overflow-x-auto"><table className="w-full text-left text-xs"><caption className="sr-only">{chart.title}的数据</caption><thead><tr><th scope="col" className="p-2">项目</th><th scope="col" className="p-2 text-right">数值{chart.unit ? `（${chart.unit}）` : ""}</th></tr></thead><tbody>{chart.data.map((point) => <tr key={point.label} className="border-t" style={{ borderColor: "var(--fb-inactive-border)" }}><th scope="row" className="break-all p-2 font-medium">{point.label}</th><td className="p-2 text-right tabular-nums">{format(point.value)}</td></tr>)}</tbody></table></div>
+      {chart.source && <a href={chart.source.url} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-1 break-all text-xs font-medium text-[var(--source-text)] hover:underline">来源：{chart.source.title}<ExternalLink aria-hidden="true" className="h-3 w-3 shrink-0" /></a>}
+      <details className="mt-3 border-t border-[var(--divider)] pt-3">
+        <summary className="cursor-pointer text-xs font-semibold text-[var(--header-subtitle)] transition-colors duration-150 hover:text-[var(--ai-bubble-text)]"><Table2 aria-hidden="true" className="mr-1 inline h-3.5 w-3.5" />查看数据</summary>
+        <p className="mb-0 mt-2 text-xs text-[var(--header-subtitle)]">数据类型：{KINDS[chart.dataKind]}</p>
+        <div className="mt-2 overflow-x-auto"><table className="w-full text-left text-xs"><caption className="sr-only">{chart.title}的数据</caption><thead><tr className="text-[var(--header-subtitle)]"><th scope="col" className="p-2 font-semibold">项目</th><th scope="col" className="p-2 text-right font-semibold">数值{chart.unit ? `（${chart.unit}）` : ""}</th></tr></thead><tbody>{chart.data.map((point) => <tr key={point.label} className="border-t border-[var(--divider)]"><th scope="row" className="break-all p-2 font-medium">{point.label}</th><td className="p-2 text-right tabular-nums">{format(point.value)}</td></tr>)}</tbody></table></div>
       </details>
     </div>
   </section>;

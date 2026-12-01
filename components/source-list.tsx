@@ -20,24 +20,13 @@ export function SourceList({
   const { sourceCount } = summary;
 
   return (
-    <div
-      className="mt-3 border-t-2 border-dashed pt-2"
-      style={{ borderColor: "var(--fb-inactive-border)" }}
-    >
-      <div className="flex items-center gap-1.5">
-        <Globe
-          aria-hidden="true"
-          className="h-3.5 w-3.5"
-          style={{ color: "var(--source-text)" }}
-        />
-        <span
-          className="text-[10px] font-black uppercase tracking-wide"
-          style={{ color: "var(--source-text)" }}
-        >
+    <div className="mt-3 border-t border-[var(--divider)] pt-2.5">
+      <div className="inline-flex items-center gap-1.5 rounded-full border border-[var(--source-border)] bg-[var(--source-bg)] px-2.5 py-1 text-xs font-medium text-[var(--source-text)] transition-[background-color,border-color] duration-150 hover:border-[var(--source-hover-border)] hover:bg-[var(--source-hover-bg)]">
+        <Globe aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+        <span>
           {sourceCount > 0 ? `已联网 · 参考 ${sourceCount} 个来源` : "已联网"}
         </span>
       </div>
-
     </div>
   );
 }
