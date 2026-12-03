@@ -1,16 +1,87 @@
 "use client";
 
-import { useState } from "react";
+import { memo, useMemo, useState, type CSSProperties } from "react";
 import { Check, Copy } from "lucide-react";
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { oneDark } from "react-syntax-highlighter/dist/esm/styles/prism";
+
+const DEFAULT_PRE_STYLE: CSSProperties = {
+  margin: 0,
+  borderRadius: 0,
+  padding: "1rem 1.125rem",
+  background: "transparent",
+  color: "#abb2bf",
+  textShadow: "none",
+  fontFamily:
+    "var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
+  fontSize: "0.875rem",
+  lineHeight: 1.65,
+  overflowX: "auto",
+  overflowY: "hidden",
+  tabSize: 2,
+  whiteSpace: "pre",
+  wordSpacing: "normal",
+  wordBreak: "normal",
+};
+
+const DEFAULT_CODE_TAG_STYLE: CSSProperties = {
+  display: "block",
+  background: "transparent",
+  color: "#abb2bf",
+  textShadow: "none",
+  fontFamily:
+    "var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
+  fontSize: "0.875rem",
+  lineHeight: 1.65,
+  whiteSpace: "pre",
+  wordSpacing: "normal",
+  wordBreak: "normal",
+  tabSize: 2,
+};
+
+export interface SyntaxHighlightBodyProps {
+  code: string;
+  language: string;
+  preStyle?: CSSProperties;
+  codeStyle?: CSSProperties;
+}
+
+export const SyntaxHighlightBody = memo(function SyntaxHighlightBody({
+  code,
+  language,
+  preStyle = DEFAULT_PRE_STYLE,
+  codeStyle = DEFAULT_CODE_TAG_STYLE,
+}: SyntaxHighlightBodyProps) {
+  const codeTagProps = useMemo(
+    () => ({
+      className: language ? `language-${language}` : undefined,
+      style: codeStyle,
+    }),
+    [language, codeStyle],
+  );
+
+  return (
+    <SyntaxHighlighter
+      style={oneDark}
+      language={language || "text"}
+      PreTag="div"
+      customStyle={preStyle}
+      codeTagProps={codeTagProps}
+    >
+      {code}
+    </SyntaxHighlighter>
+  );
+});
 
 interface SyntaxHighlightProps {
   code: string;
   language: string;
 }
 
-export function SyntaxHighlight({ code, language }: SyntaxHighlightProps) {
+export const SyntaxHighlight = memo(function SyntaxHighlight({
+  code,
+  language,
+}: SyntaxHighlightProps) {
   const [copied, setCopied] = useState(false);
 
   const copyCode = async () => {
@@ -24,7 +95,7 @@ export function SyntaxHighlight({ code, language }: SyntaxHighlightProps) {
   };
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-[var(--divider)] bg-[#1d2421]">
+    <div className="overflow-hidden rounded-2xl border border-[var(--divider)] bg-[#1d2421] [contain:layout_style]">
       <div className="flex items-center justify-between border-b border-white/[0.08] bg-white/[0.04] px-4 py-2">
         <span className="font-mono text-xs font-medium tracking-wide text-[#9db1a8]">
           {language || "code"}
@@ -49,21 +120,7 @@ export function SyntaxHighlight({ code, language }: SyntaxHighlightProps) {
           )}
         </button>
       </div>
-      <SyntaxHighlighter
-        style={oneDark}
-        language={language || "text"}
-        PreTag="div"
-        customStyle={{
-          margin: 0,
-          borderRadius: 0,
-          padding: "1rem 1.125rem",
-          background: "transparent",
-          fontSize: "0.875rem",
-          lineHeight: 1.65,
-        }}
-      >
-        {code}
-      </SyntaxHighlighter>
+      <SyntaxHighlightBody code={code} language={language} />
     </div>
   );
-}
+});

@@ -8,12 +8,12 @@ import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 import { fromMarkdown } from "mdast-util-from-markdown";
 import { describe, expect, it } from "vitest";
-import { normalizeMarkdown } from "./markdown";
+import { normalizeMarkdown, remarkHtmlBreaks } from "./markdown";
 import { getLegacyQuizOffset } from "./legacy-quiz-markdown";
 
 function render(text: string) {
   return renderToStaticMarkup(createElement(ReactMarkdown, {
-    remarkPlugins: [remarkGfm, remarkCjkFriendly, remarkCjkFriendlyStrikethrough, remarkMath],
+    remarkPlugins: [remarkGfm, remarkCjkFriendly, remarkCjkFriendlyStrikethrough, remarkMath, remarkHtmlBreaks],
     rehypePlugins: [rehypeKatex],
   }, normalizeMarkdown(text)));
 }
@@ -201,5 +201,31 @@ describe("math Markdown compatibility", () => {
   it("preserves adjacent valid formulas and an unfinished streaming formula", () => {
     const text = "$x = 0$ 和 $y = 1$，下一步 $z =";
     expect(normalizeMarkdown(text)).toBe(text);
+  });
+});
+
+describe("HTML break compatibility", () => {
+  it("renders <br> variants as real line breaks inside GFM tables and prose", () => {
+    const html = render("| 项目 | 说明 |\n| --- | --- |\n| 1 | 第一行<br>第二行<br/>第三行<BR />第四行 |");
+    expect(html).toContain("<td>第一行<br/>");
+    expect(html).toContain("第二行<br/>");
+    expect(html).toContain("第三行<br/>");
+    expect(html).toContain("第四行</td>");
+    expect(html).not.toContain("&lt;br");
+  });
+
+  it("renders consecutive breaks and breaks beside emphasis in table cells", () => {
+    const html = render("| 要点 |\n| --- |\n| **重点**<br><br>说明 |");
+    expect(html).toContain("<td><strong>重点</strong><br/>");
+    expect(html).toMatch(/<br\/>\s*<br\/>/);
+    expect(html).not.toContain("&lt;br");
+  });
+
+  it("keeps code, escapes, entities, and other HTML tags literal", () => {
+    const html = render('`<br>`\n\n```html\n<br>\n```\n\n\\<br> 和 &lt;br&gt; 和 <br onclick="x"> 和 <span>安全</span>');
+    expect(html).toContain("<code>&lt;br&gt;</code>");
+    expect(html).toContain('<code class="language-html">&lt;br&gt;\n</code>');
+    expect(html).toContain("&lt;br&gt; 和 &lt;br&gt; 和 &lt;br onclick=&quot;x&quot;&gt; 和 &lt;span&gt;安全&lt;/span&gt;");
+    expect(html).not.toContain("<br/>");
   });
 });

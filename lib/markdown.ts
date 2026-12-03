@@ -1,5 +1,34 @@
 import { fromMarkdown } from "mdast-util-from-markdown";
-import type { Nodes } from "mdast";
+import type { Break, Nodes, RootContent } from "mdast";
+
+const HTML_BREAK_BLOCK_RE = /^(?:<br\s*\/?>\s*)+$/i;
+const HTML_BREAK_TAG_RE = /<br\s*\/?>/gi;
+
+export function remarkHtmlBreaks() {
+  return (tree: Nodes) => {
+    const visit = (node: Nodes) => {
+      if (!("children" in node)) return;
+      const children = node.children as RootContent[];
+      for (let i = 0; i < children.length; i++) {
+        const child = children[i];
+        if (child.type === "html" && HTML_BREAK_BLOCK_RE.test(child.value.trim())) {
+          const count = child.value.match(HTML_BREAK_TAG_RE)?.length ?? 0;
+          if (count > 0) {
+            const breaks: Break[] = Array.from({ length: count }, () => ({
+              type: "break",
+              position: child.position,
+            }));
+            children.splice(i, 1, ...breaks);
+            i += breaks.length - 1;
+          }
+        } else {
+          visit(child);
+        }
+      }
+    };
+    visit(tree);
+  };
+}
 
 export function normalizeMarkdown(text: string): string {
   // Ordinary prose and emphasis need no source parsing. Repairs require either

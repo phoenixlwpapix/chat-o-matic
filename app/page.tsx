@@ -2,11 +2,11 @@
 
 import { getStoryChoiceReply } from "@/lib/story-choices";
 import { ADVENTURE_PERSONA_ID, getLatestAdventure, getSelectedAdventureAction } from "@/lib/adventure";
-import { QuizSkeleton } from "@/components/quiz-skeleton";
 
 import {
   useRef,
   useEffect,
+  useLayoutEffect,
   useState,
   useCallback,
   useMemo,
@@ -16,23 +16,11 @@ import {
 import Image from "next/image";
 import dynamic from "next/dynamic";
 import { useChat } from "@ai-sdk/react";
-import { DefaultChatTransport, type UIMessage } from "ai";
-import { MAX_INPUT_LENGTH } from "@/lib/constants";
+import { DefaultChatTransport } from "ai";
 import {
-  Send,
-  Square,
-  Copy,
-  Check,
-  User as UserIcon,
   SquarePen,
-  ImagePlus,
   X,
-  Mic,
-  MicOff,
   Search,
-  Globe2,
-  Radio,
-  WifiOff,
   AlertTriangle,
   PanelLeft,
   ChevronsLeft,
@@ -57,60 +45,26 @@ import {
   type Persona,
 } from "@/lib/personas";
 import { ChatHistory } from "@/components/chat-history";
-import { MarkdownContent } from "@/components/markdown-content";
+import { ChatComposer, type ChatComposerImageFile } from "@/components/chat-composer";
+import { ChatMessageItem } from "@/components/chat-message-item";
+import { QuizSkeleton } from "@/components/quiz-skeleton";
 import { AppSettings } from "@/components/app-settings";
 import { PersonaSwitcher } from "@/components/persona-switcher";
 import { PersonaMascot } from "@/components/persona-mascot";
-import {
-  ResponseActions,
-  type ResponseAction,
-} from "@/components/response-actions";
-import { SourceList } from "@/components/source-list";
+import type { ResponseAction } from "@/components/response-actions";
 import { useChatHistory, toStoredMessages } from "@/lib/use-chat-history";
 import { getGeneratedSessionTitle, MAX_FAVORITE_SESSIONS } from "@/lib/chat-history";
 import { CHAT_FONTS } from "@/lib/chat-typography";
 import { isNextQuizPrompt, parseQuizCard, readQuizAnswers, type QuizAnswer } from "@/lib/quizzes";
 import { getResponseActionContext, getResponseActions, getMoreResponseActions, isSubstantiveReply, isQuizGroupContext } from "@/lib/response-actions";
 import {
-  getSearchMode,
   SEARCH_MODE_IDS,
   type SearchMode,
 } from "@/lib/search-modes";
 import type { ReplyLanguage } from "@/lib/reply-languages";
 import { getGmt8Hour, getLocalizedOpening, getWelcomeGreeting } from "@/lib/persona-localization";
 import { getClientChatErrorMessage } from "@/lib/chat-errors";
-import { getMessageLayout } from "@/lib/message-layout";
-import { ReplyFollowUpProvider } from "@/components/reply-follow-up";
 import "katex/dist/katex.min.css";
-
-// SpeechRecognition 类型声明
-interface SpeechRecognitionEvent extends Event {
-  results: SpeechRecognitionResultList;
-  resultIndex: number;
-}
-
-interface SpeechRecognitionErrorEvent extends Event {
-  error: string;
-}
-
-interface SpeechRecognitionInstance extends EventTarget {
-  continuous: boolean;
-  interimResults: boolean;
-  lang: string;
-  start: () => void;
-  stop: () => void;
-  abort: () => void;
-  onresult: ((event: SpeechRecognitionEvent) => void) | null;
-  onerror: ((event: SpeechRecognitionErrorEvent) => void) | null;
-  onend: (() => void) | null;
-}
-
-declare global {
-  interface Window {
-    SpeechRecognition: new () => SpeechRecognitionInstance;
-    webkitSpeechRecognition: new () => SpeechRecognitionInstance;
-  }
-}
 
 const chatTransport = new DefaultChatTransport({
   fetch: async (input, init) => {
@@ -129,10 +83,6 @@ const chatTransport = new DefaultChatTransport({
     });
   },
 });
-const subscribeToBrowserCapability = () => () => undefined;
-const getSpeechSupportSnapshot = () =>
-  "SpeechRecognition" in window || "webkitSpeechRecognition" in window;
-const getServerSpeechSupportSnapshot = () => false;
 
 let cachedGreetingClock: { hour: number; seed: number } | null = null;
 function subscribeToGreetingClock(onStoreChange: () => void) {
@@ -158,21 +108,6 @@ function getGreetingClockSnapshot() {
 }
 const getServerGreetingClockSnapshot = () => null;
 const ChatAdventure = dynamic(() => import("@/components/chat-adventure").then((module) => module.ChatAdventure), { ssr: false });
-
-const SEARCH_MODE_ICONS = {
-  auto: Radio,
-  always: Globe2,
-  off: WifiOff,
-} as const;
-
-function getMessageText(parts: UIMessage["parts"]): string {
-  return parts
-    .filter(
-      (part): part is { type: "text"; text: string } => part.type === "text",
-    )
-    .map((part) => part.text)
-    .join("");
-}
 
 function createChatRequestBody(
   personaId: string,
@@ -207,15 +142,14 @@ export default function Home() {
     setUserName,
   } = useChatPreferences();
   const messageListRef = useRef<HTMLDivElement>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const [inputValue, setInputValue] = useState("");
-  // 图片上传状态：存储 base64 数据 URL
-  const [pendingImages, setPendingImages] = useState<string[]>([]);
+  const shouldAutoScrollRef = useRef(true);
+  const lastScrollTopRef = useRef(0);
+  const [composerResetKey, setComposerResetKey] = useState(0);
   // API 错误提示
   const [apiError, setApiError] = useState<string | null>(null);
   const [quizStage, setQuizStage] = useState<"generating" | "validating" | null>(null);
   const [activeRequestSearchMode, setActiveRequestSearchMode] = useState<SearchMode | null>(null);
+  const [isRegenerating, setIsRegenerating] = useState(false);
 
   // 侧边栏
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -254,25 +188,24 @@ export default function Home() {
     seed: greetingClock?.seed ?? 0,
   });
   const CurrentPersonaIcon = currentPersona.icon;
-  const currentSearchMode = getSearchMode(searchMode);
-  const CurrentSearchModeIcon = SEARCH_MODE_ICONS[searchMode];
-  const hasDraft = Boolean(inputValue.trim() || pendingImages.length > 0);
-  const inputPlaceholder =
-    pendingImages.length > 0
-      ? "添加说明，或直接发送图片…"
-      : opening.placeholder ?? opening.inputHint;
+  const defaultPlaceholder = opening.placeholder ?? opening.inputHint;
 
   // AI SDK 6 useChat - 默认连接到 /api/chat
   const { messages, sendMessage, regenerate, status, setMessages, stop } = useChat({
     transport: chatTransport,
+    experimental_throttle: 50,
     onData: (part) => {
       if (part.type !== "data-quiz-status" || !part.data || typeof part.data !== "object" || !("stage" in part.data)) return;
       setQuizStage(part.data.stage === "generating" || part.data.stage === "validating" ? part.data.stage : null);
     },
-    onFinish: () => setQuizStage(null),
+    onFinish: () => {
+      setQuizStage(null);
+      setIsRegenerating(false);
+    },
     onError: (error) => {
       if (process.env.NODE_ENV === "development") console.error("Chat reply failed", error);
       setQuizStage(null);
+      setIsRegenerating(false);
       setApiError(getClientChatErrorMessage(error.message));
     },
   });
@@ -286,6 +219,27 @@ export default function Home() {
   const adventureIsCurrent = adventureMessageIndex >= 0 && adventureMessageIndex === messages.length - 1;
   const adventureNeedsRetry = Boolean(adventure && !isLoading && !adventureIsCurrent && messages.at(-1)?.role === "assistant" &&
     getSelectedAdventureAction(messages[adventureMessageIndex + 1], adventure.update.updateDataModel.value));
+
+  const chatStateRef = useRef({
+    messages,
+    isLoading,
+    personaId,
+    searchMode,
+    userName,
+    replyLanguage,
+    lastAssistantId,
+  });
+  useLayoutEffect(() => {
+    chatStateRef.current = {
+      messages,
+      isLoading,
+      personaId,
+      searchMode,
+      userName,
+      replyLanguage,
+      lastAssistantId,
+    };
+  }, [messages, isLoading, personaId, searchMode, userName, replyLanguage, lastAssistantId]);
 
   // ── History ──
   const history = useChatHistory();
@@ -321,214 +275,27 @@ export default function Home() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [messages, isLoading, personaId, searchMode, replyLanguage]);
 
-  // 带字符限制的输入更新
-  const handleInputChange = useCallback((value: string) => {
-    setInputValue(value.slice(0, MAX_INPUT_LENGTH));
-  }, []);
-
-  // 自动调整 textarea 高度
-  useEffect(() => {
-    const el = textareaRef.current;
-    if (!el) return;
-    el.style.height = "auto";
-    el.style.height = `${Math.min(el.scrollHeight, 128)}px`;
-  }, [inputValue]);
-
-  // Enter 发送，Shift+Enter 换行
-  const handleKeyDown = useCallback(
-    (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-      if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
-        e.preventDefault();
-        const form = e.currentTarget.closest("form");
-        form?.requestSubmit();
-      }
-    },
-    [],
-  );
-
   // 复制状态管理
   const [copiedId, setCopiedId] = useState<string | null>(null);
-
-  // 语音输入状态
-  const [isListening, setIsListening] = useState(false);
-  const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
-  // 记录语音识别开始前已有的文本，用于追加
-  const preVoiceTextRef = useRef("");
-
-  const isSpeechSupported = useSyncExternalStore(
-    subscribeToBrowserCapability,
-    getSpeechSupportSnapshot,
-    getServerSpeechSupportSnapshot,
-  );
-
-  const toggleVoiceInput = useCallback(() => {
-    if (isListening) {
-      // 停止识别
-      recognitionRef.current?.stop();
-      setIsListening(false);
-      return;
-    }
-
-    if (!isSpeechSupported) return;
-
-    const SpeechRecognition =
-      window.SpeechRecognition || window.webkitSpeechRecognition;
-    const recognition = new SpeechRecognition();
-    recognition.continuous = true;
-    recognition.interimResults = true;
-    recognition.lang = "zh-CN";
-
-    // 保存当前已有文本
-    preVoiceTextRef.current = inputValue;
-
-    recognition.onresult = (event: SpeechRecognitionEvent) => {
-      let finalTranscript = "";
-      let interimTranscript = "";
-
-      for (let i = event.resultIndex; i < event.results.length; i++) {
-        const transcript = event.results[i][0].transcript;
-        if (event.results[i].isFinal) {
-          finalTranscript += transcript;
-        } else {
-          interimTranscript += transcript;
-        }
-      }
-
-      const combined = finalTranscript || interimTranscript;
-      const prefix = preVoiceTextRef.current;
-      const voiceText = prefix ? `${prefix} ${combined}` : combined;
-      setInputValue(voiceText.slice(0, MAX_INPUT_LENGTH));
-
-      // 如果有最终识别结果，更新 prefix 以支持持续追加
-      if (finalTranscript) {
-        preVoiceTextRef.current = prefix
-          ? `${prefix} ${finalTranscript}`
-          : finalTranscript;
-      }
-    };
-
-    recognition.onerror = (event: SpeechRecognitionErrorEvent) => {
-      if (event.error === "aborted") return; // abort() 触发，属于正常行为
-      console.error("语音识别错误:", event.error);
-      setIsListening(false);
-    };
-
-    recognition.onend = () => {
-      setIsListening(false);
-    };
-
-    recognitionRef.current = recognition;
-    recognition.start();
-    setIsListening(true);
-  }, [isListening, isSpeechSupported, inputValue]);
+  const copiedTimerRef = useRef<number | null>(null);
+  useEffect(() => () => {
+    if (copiedTimerRef.current !== null) window.clearTimeout(copiedTimerRef.current);
+  }, []);
 
   // 复制消息内容
   const handleCopy = useCallback(async (text: string, id: string) => {
     try {
       await navigator.clipboard.writeText(text);
       setCopiedId(id);
-      setTimeout(() => setCopiedId(null), 2000);
+      if (copiedTimerRef.current !== null) window.clearTimeout(copiedTimerRef.current);
+      copiedTimerRef.current = window.setTimeout(() => {
+        setCopiedId(null);
+        copiedTimerRef.current = null;
+      }, 2000);
     } catch (err) {
       console.error("复制失败:", err);
     }
   }, []);
-
-  // 压缩图片（确保不超过 1MB，最大边 1024px）
-  const compressImage = useCallback(
-    (file: File): Promise<string> =>
-      new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const img = new window.Image();
-          img.onload = () => {
-            const canvas = document.createElement("canvas");
-            const MAX_SIZE = 1024;
-            let { width, height } = img;
-            if (width > MAX_SIZE || height > MAX_SIZE) {
-              if (width > height) {
-                height = (height / width) * MAX_SIZE;
-                width = MAX_SIZE;
-              } else {
-                width = (width / height) * MAX_SIZE;
-                height = MAX_SIZE;
-              }
-            }
-            canvas.width = width;
-            canvas.height = height;
-            const ctx = canvas.getContext("2d")!;
-            ctx.drawImage(img, 0, 0, width, height);
-            // 使用 JPEG 格式压缩，质量 0.8
-            const dataUrl = canvas.toDataURL("image/jpeg", 0.8);
-            resolve(dataUrl);
-          };
-          img.onerror = () => reject(new Error("图片加载失败"));
-          img.src = e.target?.result as string;
-        };
-        reader.onerror = () => reject(new Error("文件读取失败"));
-        reader.readAsDataURL(file);
-      }),
-    [],
-  );
-
-  // 处理图片上传
-  const handleImageUpload = useCallback(
-    async (e: React.ChangeEvent<HTMLInputElement>) => {
-      const files = Array.from(e.target.files || []);
-      if (files.length === 0) return;
-
-      // 最多同时上传 4 张图片
-      const filesToProcess = files.slice(0, 4 - pendingImages.length);
-
-      try {
-        const compressed = await Promise.all(
-          filesToProcess.map((file) => compressImage(file)),
-        );
-        setPendingImages((prev) => [...prev, ...compressed].slice(0, 4));
-      } catch (err) {
-        console.error("图片处理失败:", err);
-      }
-
-      // 重置 input 以便再次选择同一文件
-      if (fileInputRef.current) {
-        fileInputRef.current.value = "";
-      }
-    },
-    [pendingImages.length, compressImage],
-  );
-
-  // 移除待发送的图片
-  const removePendingImage = useCallback((index: number) => {
-    setPendingImages((prev) => prev.filter((_, i) => i !== index));
-  }, []);
-
-  // 处理粘贴剪切板中的图片
-  const handlePaste = useCallback(
-    async (e: React.ClipboardEvent) => {
-      const items = Array.from(e.clipboardData.items);
-      const imageFiles = items
-        .filter((item) => item.type.startsWith("image/"))
-        .map((item) => item.getAsFile())
-        .filter((file): file is File => file !== null);
-
-      if (imageFiles.length === 0) return;
-
-      // 阻止默认粘贴行为（避免在输入框插入乱码）
-      e.preventDefault();
-
-      const filesToProcess = imageFiles.slice(0, 4 - pendingImages.length);
-      if (filesToProcess.length === 0) return;
-
-      try {
-        const compressed = await Promise.all(
-          filesToProcess.map((file) => compressImage(file)),
-        );
-        setPendingImages((prev) => [...prev, ...compressed].slice(0, 4));
-      } catch (err) {
-        console.error("粘贴图片处理失败:", err);
-      }
-    },
-    [pendingImages.length, compressImage],
-  );
 
   // 处理人设选择
   const handlePersonaSelect = useCallback(
@@ -544,9 +311,10 @@ export default function Home() {
         const newId = crypto.randomUUID();
         sessionIdRef.current = newId;
         history.setCurrentSessionId(newId);
+        shouldAutoScrollRef.current = true;
+        setIsRegenerating(false);
         setMessages([]);
-        setInputValue("");
-        setPendingImages([]);
+        setComposerResetKey((k) => k + 1);
       }
       setPersonaId(persona.id);
     },
@@ -554,61 +322,111 @@ export default function Home() {
     [messages, personaId, searchMode, setMessages],
   );
 
-  // 处理快捷提示词点击
-  const handleQuizSubmit = (messageId: string, answer: QuizAnswer) => {
-    if (isLoading) return;
-    const quiz = parseQuizCard(answer.raw);
-    if (!quiz || readQuizAnswers({ quizAnswers: [answer] }).length !== 1) return;
-    setMessages((current) => {
-      const message = current.find((item) => item.id === messageId);
-      if (!message || message.role !== "assistant") return current;
-      const answers = readQuizAnswers(message.metadata);
-      if (answers.length >= 8 || answers.some((item) => item.key === answer.key && item.raw === answer.raw)) return current;
-      const metadata = typeof message.metadata === "object" && message.metadata !== null ? message.metadata : {};
-      return current.map((item) => item.id === messageId ? { ...item, metadata: { ...metadata, quizAnswers: [...answers.filter((item) => item.key !== answer.key), answer] } } : item);
-    });
-  };
+  // 处理题目提交
+  const handleQuizSubmit = useCallback(
+    (messageId: string, answer: QuizAnswer) => {
+      if (chatStateRef.current.isLoading) return;
+      const quiz = parseQuizCard(answer.raw);
+      if (!quiz || readQuizAnswers({ quizAnswers: [answer] }).length !== 1) return;
+      setMessages((current) => {
+        const message = current.find((item) => item.id === messageId);
+        if (!message || message.role !== "assistant") return current;
+        const answers = readQuizAnswers(message.metadata);
+        if (answers.length >= 8 || answers.some((item) => item.key === answer.key && item.raw === answer.raw)) return current;
+        const metadata = typeof message.metadata === "object" && message.metadata !== null ? message.metadata : {};
+        return current.map((item) => item.id === messageId ? { ...item, metadata: { ...metadata, quizAnswers: [...answers.filter((item) => item.key !== answer.key), answer] } } : item);
+      });
+    },
+    [setMessages],
+  );
 
-  const handleQuickPrompt = (prompt: string) => {
-    if (isLoading) return;
-    setApiError(null);
-    setActiveRequestSearchMode(searchMode);
-    sendMessage(
-      { text: prompt },
-      {
-        body: createChatRequestBody(personaId, searchMode, userName, replyLanguage),
-      },
-    );
-  };
+  const handleQuickPrompt = useCallback(
+    (prompt: string) => {
+      const state = chatStateRef.current;
+      if (state.isLoading) return;
+      shouldAutoScrollRef.current = true;
+      setApiError(null);
+      setIsRegenerating(false);
+      setActiveRequestSearchMode(state.searchMode);
+      sendMessage(
+        { text: prompt },
+        {
+          body: createChatRequestBody(
+            state.personaId,
+            state.searchMode,
+            state.userName,
+            state.replyLanguage,
+          ),
+        },
+      );
+    },
+    [sendMessage],
+  );
 
   const handleResponseAction = useCallback(
     (actionId: ResponseAction) => {
-      if (isLoading) return;
-      const context = getResponseActionContext(messages, lastAssistantId ?? "");
-      const action = [...getResponseActions(context, isQuizGroupContext(messages, lastAssistantId ?? ""), personaId, isSubstantiveReply(messages.find((message) => message.id === lastAssistantId))), ...getMoreResponseActions(context, personaId)].find((item) => item.id === actionId);
+      const state = chatStateRef.current;
+      if (state.isLoading) return;
+      const context = getResponseActionContext(state.messages, state.lastAssistantId ?? "");
+      const action = [
+        ...getResponseActions(
+          context,
+          isQuizGroupContext(state.messages, state.lastAssistantId ?? ""),
+          state.personaId,
+          isSubstantiveReply(state.messages.find((message) => message.id === state.lastAssistantId)),
+        ),
+        ...getMoreResponseActions(context, state.personaId),
+      ].find((item) => item.id === actionId);
       if (!action) return;
-      const requestSearchMode = actionId === "verify" ? "always" : searchMode;
+      const requestSearchMode = actionId === "verify" ? "always" : state.searchMode;
+      shouldAutoScrollRef.current = true;
       setApiError(null);
+      setIsRegenerating(false);
       setActiveRequestSearchMode(requestSearchMode);
       sendMessage(
         { text: action.prompt },
         {
           body: createChatRequestBody(
-            personaId,
+            state.personaId,
             requestSearchMode,
-            userName,
-            replyLanguage,
+            state.userName,
+            state.replyLanguage,
           ),
         },
       );
     },
-    [sendMessage, personaId, searchMode, userName, replyLanguage, messages, lastAssistantId, isLoading],
+    [sendMessage],
   );
 
   const scrollToBottom = useCallback(() => {
     const list = messageListRef.current;
-    if (list) list.scrollTo({ top: list.scrollHeight, behavior: "smooth" });
+    if (!list) return;
+    list.scrollTop = list.scrollHeight;
+    lastScrollTopRef.current = list.scrollTop;
   }, []);
+
+  const handleMessageListScroll = useCallback(() => {
+    const list = messageListRef.current;
+    if (!list) return;
+    const distanceFromBottom = list.scrollHeight - list.scrollTop - list.clientHeight;
+    if (distanceFromBottom <= 32) {
+      shouldAutoScrollRef.current = true;
+    } else if (list.scrollTop < lastScrollTopRef.current - 4) {
+      shouldAutoScrollRef.current = false;
+    }
+    lastScrollTopRef.current = list.scrollTop;
+  }, []);
+
+  const handleMessageListWheel = useCallback((event: React.WheelEvent<HTMLDivElement>) => {
+    if (event.deltaY >= 0) return;
+    const list = messageListRef.current;
+    if (!list || list.scrollHeight <= list.clientHeight + 2) return;
+    shouldAutoScrollRef.current = false;
+  }, []);
+
+  const handleAutoScrollToBottom = useCallback(() => {
+    if (shouldAutoScrollRef.current) scrollToBottom();
+  }, [scrollToBottom]);
 
   const handleNewConversation = () => {
     if (isLoading) return;
@@ -625,15 +443,12 @@ export default function Home() {
     const newId = crypto.randomUUID();
     sessionIdRef.current = newId;
     history.setCurrentSessionId(newId);
+    shouldAutoScrollRef.current = true;
+    setIsRegenerating(false);
     setMessages([]);
-    setInputValue("");
-    setPendingImages([]);
+    setComposerResetKey((k) => k + 1);
     setApiError(null);
     setActiveRequestSearchMode(null);
-    recognitionRef.current?.abort();
-    recognitionRef.current = null;
-    setIsListening(false);
-    preVoiceTextRef.current = "";
     setSidebarOpen(false);
     setSettingsOpen(false);
   };
@@ -647,9 +462,10 @@ export default function Home() {
     const newId = crypto.randomUUID();
     sessionIdRef.current = newId;
     history.setCurrentSessionId(newId);
+    shouldAutoScrollRef.current = true;
+    setIsRegenerating(false);
     setMessages([]);
-    setInputValue("");
-    setPendingImages([]);
+    setComposerResetKey((k) => k + 1);
     setApiError(null);
     setActiveRequestSearchMode(null);
   };
@@ -670,11 +486,12 @@ export default function Home() {
       sessionIdRef.current = id;
       history.setCurrentSessionId(id);
       const restoredPersonaId = getPersonaById(restored.personaId).id;
+      shouldAutoScrollRef.current = true;
+      setIsRegenerating(false);
       setPersonaId(restoredPersonaId);
       setSearchMode(restored.searchMode);
       setMessages(restored.messages);
-      setInputValue("");
-      setPendingImages([]);
+      setComposerResetKey((k) => k + 1);
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [messages, personaId, searchMode, setMessages],
@@ -682,21 +499,31 @@ export default function Home() {
 
   // 重新生成最后一条 AI 回复
   const handleRegenerate = useCallback(() => {
-    const lastAssistant = messages.findLast((message) => message.role === "assistant");
+    const state = chatStateRef.current;
+    const lastAssistant = state.messages.findLast((message) => message.role === "assistant");
     if (!lastAssistant) return;
 
     // AI SDK 会复用原始用户消息，包含其中的图片 parts。
+    shouldAutoScrollRef.current = true;
     setApiError(null);
-    setActiveRequestSearchMode(searchMode);
+    setIsRegenerating(true);
+    setActiveRequestSearchMode(state.searchMode);
     regenerate({
       messageId: lastAssistant.id,
-      body: createChatRequestBody(personaId, searchMode, userName, replyLanguage),
+      body: createChatRequestBody(
+        state.personaId,
+        state.searchMode,
+        state.userName,
+        state.replyLanguage,
+      ),
     });
-  }, [messages, personaId, searchMode, userName, replyLanguage, regenerate]);
+  }, [regenerate]);
 
-  useEffect(() => {
-    scrollToBottom();
-  }, [messages, apiError, scrollToBottom]);
+  useLayoutEffect(() => {
+    if (!settingsOpen && shouldAutoScrollRef.current) {
+      scrollToBottom();
+    }
+  }, [messages, apiError, quizStage, isLoading, settingsOpen, scrollToBottom]);
 
   const handleCycleSearchMode = useCallback(() => {
     const currentIndex = SEARCH_MODE_IDS.indexOf(searchMode);
@@ -706,46 +533,35 @@ export default function Home() {
 
   const handleStop = useCallback(() => {
     setQuizStage(null);
+    setIsRegenerating(false);
     void stop();
   }, [stop]);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (isLoading) return;
-    // 允许只发图片或只发文字
-    if (!inputValue.trim() && pendingImages.length === 0) return;
-
-    // 构建消息附件（图片）
-    const files = pendingImages.map((dataUrl) => ({
-      // AI SDK 6 期望的 FileUIPart 格式
-      type: "file" as const,
-      mediaType: "image/jpeg" as const,
-      url: dataUrl,
-    }));
-
-    setApiError(null);
-    setActiveRequestSearchMode(searchMode);
-    sendMessage(
-      {
-        text: inputValue || "请看这张图片，帮我解决问题",
-        files,
-      },
-      {
-        body: createChatRequestBody(personaId, searchMode, userName, replyLanguage),
-      },
-    );
-
-    // 发送前先关闭语音识别，abort() 不会再触发 onresult
-    if (recognitionRef.current) {
-      recognitionRef.current.abort();
-      recognitionRef.current = null;
-    }
-    setIsListening(false);
-    preVoiceTextRef.current = "";
-
-    setInputValue("");
-    setPendingImages([]);
-  };
+  const handleComposerSend = useCallback(
+    ({ text, files }: { text: string; files: ChatComposerImageFile[] }) => {
+      const state = chatStateRef.current;
+      if (state.isLoading) return;
+      shouldAutoScrollRef.current = true;
+      setApiError(null);
+      setIsRegenerating(false);
+      setActiveRequestSearchMode(state.searchMode);
+      sendMessage(
+        {
+          text,
+          files,
+        },
+        {
+          body: createChatRequestBody(
+            state.personaId,
+            state.searchMode,
+            state.userName,
+            state.replyLanguage,
+          ),
+        },
+      );
+    },
+    [sendMessage],
+  );
 
   const isEmptyConversation = messages.length === 0;
 
@@ -785,234 +601,15 @@ export default function Home() {
   );
 
   const composerForm = (
-    <form
-      className="chat-composer flex w-full flex-col rounded-[22px] border border-[var(--input-border)]"
-      onSubmit={handleSubmit}
-    >
-      {/* 图片预览区（收纳在输入框内部顶部） */}
-      {pendingImages.length > 0 && (
-        <div className="flex flex-wrap gap-2.5 px-3.5 pt-3.5">
-          {pendingImages.map((src, index) => (
-            <div key={src} className="group relative h-14 w-14">
-              <Image
-                src={src}
-                alt={`待发送图片 ${index + 1}`}
-                fill
-                unoptimized
-                className="rounded-xl object-cover"
-                style={{ boxShadow: "var(--shadow-soft)" }}
-              />
-              <button
-                type="button"
-                onClick={() => removePendingImage(index)}
-                aria-label={`移除第 ${index + 1} 张图片`}
-                className="absolute -right-1.5 -top-1.5 flex h-5 w-5 touch-manipulation items-center justify-center rounded-full transition-opacity duration-150 hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-1"
-                style={{
-                  backgroundColor: "var(--hot-badge-bg)",
-                  color: "var(--hot-badge-text)",
-                }}
-              >
-                <X aria-hidden="true" className="h-3 w-3" />
-              </button>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {/* 通栏文本输入区 */}
-      <div className="relative w-full min-w-0">
-        <textarea
-          ref={textareaRef}
-          aria-label="消息内容"
-          name="message"
-          autoComplete="off"
-          className={cn(
-            "chat-input block max-h-32 min-h-12 w-full resize-none overflow-y-auto border-0 bg-transparent px-4 pb-2 text-base font-medium leading-6 placeholder:text-transparent focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 md:placeholder:text-[var(--input-placeholder)]",
-            pendingImages.length > 0 ? "pt-2.5" : "pt-3.5",
-          )}
-          style={{ color: "var(--input-text)" }}
-          rows={1}
-          value={inputValue}
-          onChange={(e) => handleInputChange(e.target.value)}
-          onPaste={handlePaste}
-          onKeyDown={handleKeyDown}
-          maxLength={MAX_INPUT_LENGTH}
-          placeholder={inputPlaceholder}
-        />
-        {inputValue.length === 0 ? (
-          <span
-            aria-hidden="true"
-            className={cn(
-              "chat-input pointer-events-none absolute left-4 right-4 truncate font-medium md:hidden",
-              pendingImages.length > 0 ? "top-2.5" : "top-3.5",
-            )}
-            style={{ color: "var(--input-placeholder)" }}
-          >
-            {inputPlaceholder}
-          </span>
-        ) : null}
-      </div>
-
-      {/* 底部工具栏：左侧辅助与联网切换，右侧语音与主操作 */}
-      <div className="flex items-center justify-between gap-2 px-2.5 pb-2.5 pt-1">
-        <div className="flex min-w-0 items-center gap-1.5">
-          {/* 图片上传 */}
-          <button
-            type="button"
-            onClick={() => fileInputRef.current?.click()}
-            aria-label="上传图片"
-            disabled={isLoading || pendingImages.length >= 4}
-            title={`上传图片（${pendingImages.length}/4）`}
-            className="classic-btn-sm classic-btn-image relative inline-flex h-10 w-10 shrink-0 touch-manipulation items-center justify-center rounded-xl transition-[background-color,color,filter] duration-150 hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--input-focus-ring)] disabled:cursor-not-allowed disabled:opacity-40 md:h-9 md:w-9"
-            style={{
-              backgroundColor: "var(--tool-bg)",
-              color:
-                pendingImages.length > 0
-                  ? "var(--source-text)"
-                  : "var(--tool-text)",
-            }}
-          >
-            <ImagePlus aria-hidden="true" className="h-[18px] w-[18px]" />
-            {pendingImages.length > 0 ? (
-              <span
-                aria-hidden="true"
-                className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold leading-none"
-                style={{
-                  backgroundColor: "var(--accent)",
-                  color: "var(--accent-text)",
-                }}
-              >
-                {pendingImages.length}
-              </span>
-            ) : null}
-          </button>
-
-          {/* 联网模式快捷切换胶囊 */}
-          <button
-            type="button"
-            onClick={handleCycleSearchMode}
-            disabled={isLoading}
-            aria-label={`联网模式：${currentSearchMode.label}，点击切换`}
-            title={`${currentSearchMode.label}：${currentSearchMode.description}（点击切换）`}
-            className="classic-btn-sm inline-flex h-10 shrink-0 touch-manipulation items-center gap-1.5 rounded-xl px-2.5 text-xs font-semibold transition-[background-color,color,opacity,filter] duration-150 hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--input-focus-ring)] disabled:cursor-not-allowed disabled:opacity-40 md:h-9"
-            style={
-              searchMode === "always"
-                ? {
-                    backgroundColor: "var(--source-bg)",
-                    color: "var(--source-text)",
-                  }
-                : searchMode === "auto"
-                  ? {
-                      backgroundColor: "var(--tool-bg)",
-                      color: "var(--tool-text)",
-                    }
-                  : {
-                      backgroundColor: "transparent",
-                      color: "var(--header-subtitle)",
-                      opacity: 0.7,
-                    }
-            }
-          >
-            <CurrentSearchModeIcon aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
-            <span className="hidden sm:inline">{currentSearchMode.label}</span>
-            <span className="sm:hidden">{currentSearchMode.shortLabel}</span>
-          </button>
-        </div>
-
-        <div className="flex shrink-0 items-center gap-1.5">
-          {/* 字数接近上限时才显示，不挤压输入文本 */}
-          {inputValue.length >= MAX_INPUT_LENGTH * 0.8 ? (
-            <span
-              className="px-1 text-xs font-semibold tabular-nums"
-              style={{
-                color:
-                  inputValue.length >= MAX_INPUT_LENGTH
-                    ? "var(--hot-badge-bg)"
-                    : "var(--qp-3-icon)",
-              }}
-            >
-              {inputValue.length}/{MAX_INPUT_LENGTH}
-            </span>
-          ) : null}
-
-          {/* 语音输入 */}
-          {isSpeechSupported && (
-            <button
-              type="button"
-              data-listening={isListening || undefined}
-              onClick={toggleVoiceInput}
-              aria-label={isListening ? "停止语音输入" : "开始语音输入"}
-              disabled={isLoading}
-              title={isListening ? "停止语音输入" : "语音输入"}
-              className={cn(
-                "classic-btn-sm classic-btn-voice inline-flex h-10 w-10 shrink-0 touch-manipulation items-center justify-center rounded-xl transition-[background-color,color,filter] duration-150 hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--input-focus-ring)] disabled:cursor-not-allowed disabled:opacity-40 md:h-9 md:w-9",
-                isListening && "animate-pulse motion-reduce:animate-none",
-              )}
-              style={
-                isListening
-                  ? {
-                      backgroundColor: "var(--hot-badge-bg)",
-                      color: "var(--hot-badge-text)",
-                    }
-                  : {
-                      backgroundColor: "var(--tool-bg)",
-                      color: "var(--tool-text)",
-                    }
-              }
-            >
-              {isListening ? (
-                <MicOff aria-hidden="true" className="h-[18px] w-[18px]" />
-              ) : (
-                <Mic aria-hidden="true" className="h-[18px] w-[18px]" />
-              )}
-            </button>
-          )}
-
-          {/* 主操作：生成中显示停止，空闲时显示发送 */}
-          {isLoading ? (
-            <button
-              type="button"
-              onClick={handleStop}
-              aria-label="停止生成"
-              title="停止生成"
-              className="classic-btn-sm inline-flex h-10 w-10 shrink-0 touch-manipulation items-center justify-center rounded-xl transition-[transform,filter] duration-150 hover:brightness-95 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--input-focus-ring)] md:h-9 md:w-9"
-              style={{
-                backgroundColor: "var(--hot-badge-bg)",
-                color: "var(--hot-badge-text)",
-              }}
-            >
-              <Square aria-hidden="true" className="h-3.5 w-3.5 fill-current" />
-            </button>
-          ) : (
-            <button
-              type="submit"
-              aria-label="发送消息"
-              title="发送消息（Enter）"
-              disabled={!hasDraft}
-              className={cn(
-                "classic-btn-sm classic-btn-send inline-flex h-10 w-10 shrink-0 touch-manipulation items-center justify-center rounded-xl transition-[background-color,color,transform,opacity] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--input-focus-ring)] md:h-9 md:w-9",
-                hasDraft
-                  ? "hover:bg-[var(--accent-hover)] active:scale-95"
-                  : "cursor-not-allowed opacity-60",
-              )}
-              style={
-                hasDraft
-                  ? {
-                      backgroundColor: "var(--accent)",
-                      color: "var(--accent-text)",
-                    }
-                  : {
-                      backgroundColor: "var(--surface-subtle)",
-                      color: "var(--input-placeholder)",
-                    }
-              }
-            >
-              <Send aria-hidden="true" className="h-4 w-4" />
-            </button>
-          )}
-        </div>
-      </div>
-    </form>
+    <ChatComposer
+      key={composerResetKey}
+      isLoading={isLoading}
+      searchMode={searchMode}
+      defaultPlaceholder={defaultPlaceholder}
+      onCycleSearchMode={handleCycleSearchMode}
+      onStop={handleStop}
+      onSend={handleComposerSend}
+    />
   );
 
   return (
@@ -1183,16 +780,6 @@ export default function Home() {
             "--chat-font-size": `${chatFontSize}px`,
           } as CSSProperties}
         >
-          {/* 隐藏的文件输入（启动页与对话页共用） */}
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/*"
-            multiple
-            className="hidden"
-            onChange={handleImageUpload}
-          />
-
           {isEmptyConversation ? (
             <>
               {/* 启动页：无边界通透顶栏 */}
@@ -1249,12 +836,6 @@ export default function Home() {
                   >
                     {welcomeGreeting}
                   </h1>
-                  <p
-                    className="mt-2 max-w-[44ch] text-sm font-medium leading-relaxed sm:text-base"
-                    style={{ color: "var(--header-subtitle)" }}
-                  >
-                    {opening.intro}
-                  </p>
 
                   {/* 中央浮动输入框 */}
                   <div className="mt-6 w-full max-w-[660px] text-left">
@@ -1479,209 +1060,72 @@ export default function Home() {
               {/* 对话消息流 */}
               <CardContent
                 ref={messageListRef}
-                className="min-h-0 flex-1 space-y-5 overflow-y-auto px-3 py-4 sm:px-5 md:py-6"
+                onScroll={handleMessageListScroll}
+                onWheel={handleMessageListWheel}
+                className="min-h-0 flex-1 space-y-5 overflow-y-auto px-3 py-4 [overflow-anchor:none] sm:px-5 md:py-6"
                 style={{ backgroundColor: "var(--surface-canvas)" }}
               >
-                {messages.map((message) => {
+                {messages.map((message, index) => {
                   // Keep the continuation instruction in model context and saved history,
                   // while the conversation goes straight from the button to the next quiz.
                   if (message.role === "user" && message.parts.length === 1 &&
                     message.parts[0].type === "text" && isNextQuizPrompt(message.parts[0].text)) return null;
-                  const pendingQuiz = isLoading && message.id === lastAssistantId ? quizStage : null;
-                  const layout = pendingQuiz ? "mixed" : getMessageLayout(message, isLoading && message.id === lastAssistantId);
-                  const cardOnly = layout === "cards" || layout === "compact-cards";
-                  const hasEmbeddedCard = message.role === "assistant" && (
-                    layout !== "text" ||
-                    message.parts.some((part) => part.type === "text" && /^[ \t]*(`{3,}|~{3,})(chart|quiz|sentence|choice)[ \t]*\r?\n/m.test(part.text))
-                  );
+                  const isLastAssistant = message.id === lastAssistantId;
+                  const isLastMessage = index === messages.length - 1;
+                  const isActiveAssistant = isLastAssistant && isLastMessage;
                   return (
-                    <div
+                    <ChatMessageItem
                       key={message.id}
-                      className={cn(
-                        "mx-auto flex w-full max-w-[820px]",
-                        message.role === "user" ? "justify-end" : "justify-start",
-                      )}
-                    >
-                      <div
-                        className={cn(
-                          "flex min-w-0 items-start",
-                          message.role === "user"
-                            ? "max-w-[92%] flex-row-reverse gap-2.5 md:max-w-[78%]"
-                            : cn("w-full flex-col gap-1.5 md:flex-row md:gap-2.5", layout === "mixed" || layout === "cards" ? "max-w-[820px]" : "max-w-[740px]"),
-                        )}
-                      >
-                        <div
-                          role="img"
-                          aria-label={message.role === "user" ? "用户头像" : "聊聊机头像"}
-                          className={cn(
-                            "classic-avatar flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full border-0 bg-cover bg-center md:h-8 md:w-8",
-                            message.role === "assistant" && "md:sticky md:top-2",
-                          )}
-                          style={{
-                            backgroundColor:
-                              message.role === "user"
-                                ? "var(--user-avatar-bg)"
-                                : "var(--ai-avatar-bg)",
-                            backgroundImage:
-                              message.role === "user" && userAvatar
-                                ? `url(${userAvatar})`
-                                : undefined,
-                          }}
-                        >
-                          {message.role === "user" ? (
-                            userAvatar ? null : (
-                              <UserIcon
-                                aria-hidden="true"
-                                className="h-4 w-4"
-                                style={{ color: "var(--accent)" }}
-                              />
-                            )
-                          ) : (
-                            <Image
-                              src="/icon-192.png"
-                              alt=""
-                              width={32}
-                              height={32}
-                              className="h-full w-full object-cover"
-                            />
-                          )}
-                        </div>
-                        <ReplyFollowUpProvider disabled={isLoading} allowEntry={layout !== "text" || getMessageText(message.parts).length >= 180}>
-                          <div
-                            className={cn(
-                              "group relative min-w-0",
-                              message.role === "assistant" && "w-full",
-                            )}
-                          >
-                            <div
-                              className={cn(
-                                "chat-message break-words text-base font-normal leading-relaxed",
-                                cardOnly
-                                  ? "chat-message-cards border-0 p-0"
-                                  : message.role === "user"
-                                    ? "classic-bubble rounded-[20px] rounded-tr-[6px] border-0 px-4 py-2.5"
-                                    : "classic-bubble rounded-[20px] rounded-tl-[6px] border-0 px-4 py-3.5",
-                                layout === "mixed" && "chat-message-wide",
-                                message.role === "assistant" && (
-                                  hasEmbeddedCard
-                                    ? "w-full"
-                                    : "w-full md:w-fit md:max-w-full"
-                                ),
-                              )}
-                              style={{
-                                backgroundColor:
-                                  message.role === "user"
-                                    ? "var(--user-bubble-bg)"
-                                    : cardOnly ? "transparent" : "var(--ai-bubble-bg)",
-                                color:
-                                  message.role === "user"
-                                    ? "var(--user-bubble-text)"
-                                    : "var(--ai-bubble-text)",
-                              }}
-                            >
-                              {/* AI SDK v6 官方推荐: 使用 switch/case 遍历 message.parts */}
-                              {message.parts.map((part, partIndex) => {
-                                const key = `${message.id}-${partIndex}`;
-                                switch (part.type) {
-                                  case "text":
-                                    return message.role === "user" ? (
-                                      <span key={key}>{part.text}</span>
-                                    ) : (
-                                      <MarkdownContent
-                                        key={key}
-                                        text={part.text}
-                                        isStreaming={isLoading && message.id === lastAssistantId}
-                                        quizPrefix={String(partIndex)}
-                                        storyControls={{ disabled: isLoading || messages.at(-1)?.id !== message.id, reply: getStoryChoiceReply(messages, message.id), onChoose: handleQuickPrompt }}
-                                        onFollowUp={isLoading ? undefined : handleQuickPrompt}
-                                        quizControls={{
-                                          answers: readQuizAnswers(message.metadata),
-                                          disabled: isLoading,
-                                          onSubmit: (answer) => handleQuizSubmit(message.id, answer),
-                                          onFollowUp: isLoading ? undefined : handleQuickPrompt,
-                                        }}
-                                      />
-                                    );
-                                  case "file":
-                                    // 渲染用户上传的图片
-                                    if (part.mediaType?.startsWith("image/")) {
-                                      return (
-                                        <Image
-                                          key={key}
-                                          src={part.url}
-                                          alt="上传的图片"
-                                          width={1024}
-                                          height={1024}
-                                          unoptimized
-                                          className="mt-2 h-auto w-auto max-w-full rounded-2xl border-0"
-                                          style={{ boxShadow: "var(--shadow-soft)" }}
-                                        />
-                                      );
-                                    }
-                                    return null;
-                                  default:
-                                    return null;
-                                }
-                              })}
-
-                              {pendingQuiz ? <QuizSkeleton stage={pendingQuiz} /> : null}
-                              {message.role === "assistant" ? (
-                                <SourceList
-                                  parts={message.parts}
-                                  metadata={message.metadata}
-                                  isComplete={!isLoading || message.id !== lastAssistantId}
-                                />
-                              ) : null}
-                            </div>
-                            {message.role === "assistant" ? (
-                              <ResponseActions
-                                disabled={isLoading}
-                                showLearningActions={message.id === lastAssistantId}
-                                isCopied={copiedId === message.id}
-                                isRegenerating={
-                                  isLoading && message.id === lastAssistantId
-                                }
-                                onAction={handleResponseAction}
-                                context={getResponseActionContext(messages, message.id)}
-                                grouped={isQuizGroupContext(messages, message.id)}
-                                personaId={personaId}
-                                substantive={isSubstantiveReply(message)}
-                                onRegenerate={handleRegenerate}
-                                onCopy={() =>
-                                  handleCopy(getMessageText(message.parts), message.id)
-                                }
-                              />
-                            ) : message.role === "user" && getMessageText(message.parts).trim() ? (
-                              <div className="mt-1.5 flex justify-end">
-                                <button
-                                  type="button"
-                                  onClick={() => handleCopy(getMessageText(message.parts), message.id)}
-                                  className="user-message-copy inline-flex h-7 w-7 items-center justify-center rounded-lg border-0 p-0 text-xs font-medium transition-[opacity,background-color,color,filter] duration-150 hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--input-focus-ring)]"
-                                  style={{
-                                    backgroundColor: "var(--surface-subtle)",
-                                    color: "var(--header-subtitle)",
-                                  }}
-                                  aria-label={copiedId === message.id ? "消息已复制" : "复制消息"}
-                                  title={copiedId === message.id ? "已复制" : "复制"}
-                                >
-                                  {copiedId === message.id ? (
-                                    <Check aria-hidden="true" className="h-3.5 w-3.5" style={{ color: "var(--quiz-correct-text)" }} />
-                                  ) : (
-                                    <Copy aria-hidden="true" className="h-3.5 w-3.5" />
-                                  )}
-                                </button>
-                              </div>
-                            ) : null}
-                          </div>
-                        </ReplyFollowUpProvider>
-                      </div>
-                    </div>
+                      message={message}
+                      isLoading={isLoading}
+                      isLastAssistant={isLastAssistant}
+                      isLastMessage={isLastMessage}
+                      isRegenerating={isRegenerating && isLoading && isActiveAssistant}
+                      pendingQuiz={isLoading && isActiveAssistant ? quizStage : null}
+                      storyChoiceReply={getStoryChoiceReply(messages, message.id)}
+                      responseActionContext={getResponseActionContext(messages, message.id)}
+                      isQuizGroup={isQuizGroupContext(messages, message.id)}
+                      personaId={personaId}
+                      userAvatar={userAvatar}
+                      isCopied={copiedId === message.id}
+                      onQuickPrompt={handleQuickPrompt}
+                      onQuizSubmit={handleQuizSubmit}
+                      onResponseAction={handleResponseAction}
+                      onRegenerate={handleRegenerate}
+                      onCopy={handleCopy}
+                      onMediaLoad={handleAutoScrollToBottom}
+                    />
                   );
                 })}
                 {isLoading &&
                   (() => {
-                    if (quizStage) return null;
                     const lastMsg = messages[messages.length - 1];
+                    if (quizStage) {
+                      if (lastMsg?.role === "assistant") return null;
+                      return (
+                        <div className="mx-auto flex w-full max-w-[820px] justify-start">
+                          <div className="flex w-full max-w-[820px] min-w-0 flex-col items-start gap-1.5 md:flex-row md:gap-2.5">
+                            <div
+                              role="img"
+                              aria-label="聊聊机头像"
+                              className="classic-avatar flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full border-0 bg-cover bg-center md:sticky md:top-2 md:h-8 md:w-8"
+                              style={{ backgroundColor: "var(--ai-avatar-bg)" }}
+                            >
+                              <Image
+                                src="/icon-192.png"
+                                alt=""
+                                width={32}
+                                height={32}
+                                className="h-full w-full object-cover"
+                              />
+                            </div>
+                            <div className="min-w-0 w-full">
+                              <QuizSkeleton stage={quizStage} />
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    }
                     const isToolSearching =
                       lastMsg?.role === "assistant" &&
                       lastMsg.parts.some(
@@ -1801,7 +1245,7 @@ export default function Home() {
                       awaitingUpdate={isLoading && !adventureIsCurrent}
                       onRetry={adventureNeedsRetry ? handleRegenerate : undefined}
                       onChoose={handleQuickPrompt}
-                      onMount={scrollToBottom}
+                      onMount={handleAutoScrollToBottom}
                     />
                   </div>
                 )}

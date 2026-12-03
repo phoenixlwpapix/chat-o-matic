@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { MessageCircleQuestion } from "lucide-react";
 
 interface ReplyFollowUpScope {
@@ -30,16 +30,33 @@ export function ReplyFollowUpProvider({ disabled, allowEntry = true, children }:
   }, []);
   // Reset transient interaction without remounting the reply or losing quiz drafts.
   if (disabled && (selection.selecting || selection.activeId !== null)) setSelection({ selecting: false, activeId: null });
-  const close = (restoreFocus = false) => {
+  const close = useCallback((restoreFocus = false) => {
     setSelection({ selecting: false, activeId: null });
     if (restoreFocus) triggerRef.current?.focus();
-  };
-  return <ReplyFollowUpContext.Provider value={{
-    selecting: selection.selecting && !disabled, activeId: disabled ? null : selection.activeId, available, allowEntry, setTrigger, register,
-    select: (id) => setSelection((current) => ({ ...current, activeId: id })),
-    toggle: () => setSelection((current) => ({ selecting: !current.selecting, activeId: null })),
-    close,
-  }}><div className="contents" onKeyDown={(event) => {
+  }, []);
+  const select = useCallback((id: string) => {
+    setSelection((current) => ({ ...current, activeId: id }));
+  }, []);
+  const toggle = useCallback(() => {
+    setSelection((current) => ({ selecting: !current.selecting, activeId: null }));
+  }, []);
+  const selecting = selection.selecting && !disabled;
+  const activeId = disabled ? null : selection.activeId;
+  const contextValue = useMemo(
+    () => ({
+      selecting,
+      activeId,
+      available,
+      allowEntry,
+      setTrigger,
+      register,
+      select,
+      toggle,
+      close,
+    }),
+    [selecting, activeId, available, allowEntry, setTrigger, register, select, toggle, close],
+  );
+  return <ReplyFollowUpContext.Provider value={contextValue}><div className="contents" onKeyDown={(event) => {
     if (event.key === "Escape" && (selection.selecting || selection.activeId)) { event.stopPropagation(); close(true); }
   }}>{children}</div></ReplyFollowUpContext.Provider>;
 }

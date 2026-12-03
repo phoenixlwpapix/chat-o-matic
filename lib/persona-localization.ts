@@ -163,26 +163,26 @@ const PROMPT_TRANSLATIONS: Record<TranslatedLanguage, Record<string, PromptTrans
   },
 };
 
-const OPENING_COPY: Record<TranslatedLanguage, { intro: string; inputHint: string; placeholders: Record<string, string> }> = {
-  "zh-TW": { intro: "試試下面的話題，或直接輸入問題", inputHint: "輸入訊息…", placeholders: {
+const OPENING_COPY: Record<TranslatedLanguage, { inputHint: string; placeholders: Record<string, string> }> = {
+  "zh-TW": { inputHint: "輸入訊息…", placeholders: {
     default: "今天想探索什麼？", "mad-scientist": "又有什麼新發現要驗證？", "adventure-master": "今天想展開怎樣的冒險？", "philosophical-cat": "喵～說說你在想什麼吧……", "roast-master": "今天有什麼想聊或想吐槽的？",
   } },
-  en: { intro: "Try a topic below, or ask your own question", inputHint: "Message…", placeholders: {
+  en: { inputHint: "Message…", placeholders: {
     default: "What would you like to explore today?", "mad-scientist": "What discovery shall we investigate?", "adventure-master": "What adventure shall we begin?", "philosophical-cat": "Meow… what's on your mind?", "roast-master": "What shall we chat or joke about today?",
   } },
-  fr: { intro: "Choisis un sujet ou pose ta propre question", inputHint: "Écris un message…", placeholders: {
+  fr: { inputHint: "Écris un message…", placeholders: {
     default: "Qu'aimerais-tu explorer aujourd'hui ?", "mad-scientist": "Quelle découverte allons-nous examiner ?", "adventure-master": "Quelle aventure allons-nous commencer ?", "philosophical-cat": "Miaou… à quoi penses-tu ?", "roast-master": "De quoi veux-tu parler ou rire aujourd'hui ?",
   } },
-  ja: { intro: "下のテーマを選ぶか、自由に質問してね", inputHint: "メッセージを入力…", placeholders: {
+  ja: { inputHint: "メッセージを入力…", placeholders: {
     default: "今日は何を探究しよう？", "mad-scientist": "どんな発見を確かめよう？", "adventure-master": "どんな冒険を始めよう？", "philosophical-cat": "にゃ～、何を考えているの？", "roast-master": "今日は何を話したり笑ったりしよう？",
   } },
-  ko: { intro: "아래 주제를 고르거나 자유롭게 질문해 보세요", inputHint: "메시지 입력…", placeholders: {
+  ko: { inputHint: "메시지 입력…", placeholders: {
     default: "오늘은 무엇을 알아볼까요?", "mad-scientist": "어떤 발견을 확인해 볼까요?", "adventure-master": "어떤 모험을 시작할까요?", "philosophical-cat": "야옹~ 무슨 생각을 하고 있나요?", "roast-master": "오늘은 무슨 이야기로 웃어 볼까요?",
   } },
-  es: { intro: "Elige un tema o haz tu propia pregunta", inputHint: "Escribe un mensaje…", placeholders: {
+  es: { inputHint: "Escribe un mensaje…", placeholders: {
     default: "¿Qué te gustaría explorar hoy?", "mad-scientist": "¿Qué descubrimiento investigamos?", "adventure-master": "¿Qué aventura empezamos?", "philosophical-cat": "Miau… ¿en qué piensas?", "roast-master": "¿De qué hablamos o nos reímos hoy?",
   } },
-  de: { intro: "Wähle ein Thema oder stelle deine eigene Frage", inputHint: "Nachricht schreiben…", placeholders: {
+  de: { inputHint: "Nachricht schreiben…", placeholders: {
     default: "Was möchtest du heute entdecken?", "mad-scientist": "Welche Entdeckung untersuchen wir?", "adventure-master": "Welches Abenteuer beginnen wir?", "philosophical-cat": "Miau… was beschäftigt dich?", "roast-master": "Worüber möchtest du heute reden oder lachen?",
   } },
 };
@@ -320,13 +320,11 @@ export function getWelcomeGreeting({
 }
 
 export function getLocalizedOpening(persona: Persona, language: ReplyLanguage) {
-  const intro = "试试下面的话题，或直接输入问题";
   if (language === "auto" || language === "zh-CN") {
-    return { intro, inputHint: "输入消息…", placeholder: persona.placeholder, quickPrompts: persona.quickPrompts ?? [] };
+    return { inputHint: "输入消息…", placeholder: persona.placeholder, quickPrompts: persona.quickPrompts ?? [] };
   }
   const copy = OPENING_COPY[language];
   return {
-    intro: copy.intro,
     inputHint: copy.inputHint,
     placeholder: copy.placeholders[persona.id] ?? persona.placeholder,
     quickPrompts: (persona.quickPrompts ?? []).map((item) => {

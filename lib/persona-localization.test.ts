@@ -6,7 +6,6 @@ import { REPLY_LANGUAGE_IDS } from "./reply-languages";
 describe("localized persona openings", () => {
   it.each(PERSONAS)("keeps $name cards in Chinese in auto mode", (persona) => {
     const opening = getLocalizedOpening(persona, "auto");
-    expect(opening.intro).toBe("试试下面的话题，或直接输入问题");
     expect(opening.quickPrompts).toEqual(persona.quickPrompts);
     expect(opening.placeholder).toBe(persona.placeholder);
     expect(opening.inputHint).toBe("输入消息…");
@@ -17,7 +16,6 @@ describe("localized persona openings", () => {
     let count = 0;
     for (const persona of PERSONAS) {
       const opening = getLocalizedOpening(persona, language);
-      expect(opening.intro).not.toBe("试试下面的话题，或直接输入问题");
       expect(opening.inputHint).not.toBe("输入消息…");
       expect(opening.placeholder).toBeTruthy();
       expect(opening.placeholder).not.toBe(persona.placeholder);

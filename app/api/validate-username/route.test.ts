@@ -71,7 +71,13 @@ describe("username moderation", () => {
         message: "invalid schema",
         text: "not-json",
         response: { id: "r", timestamp: new Date(), modelId: "test" },
-        usage: { inputTokens: 1, outputTokens: 1, totalTokens: 2 },
+        usage: {
+          inputTokens: 1,
+          inputTokenDetails: { noCacheTokens: 1, cacheReadTokens: 0, cacheWriteTokens: 0 },
+          outputTokens: 1,
+          outputTokenDetails: { textTokens: 1, reasoningTokens: 0 },
+          totalTokens: 2,
+        },
         finishReason: "stop",
       }),
     );
