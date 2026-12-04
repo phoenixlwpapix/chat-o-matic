@@ -1176,7 +1176,7 @@ export default function Home() {
                             )}
                           </div>
                           <div
-                            className="classic-bubble rounded-[20px] rounded-tl-[6px] border-0 px-4 py-2.5"
+                            className="classic-bubble flex items-center rounded-[20px] rounded-tl-[6px] border-0 px-4 py-2.5"
                             style={{
                               backgroundColor: isSearching
                                 ? "var(--loading-search-bg)"
@@ -1184,16 +1184,12 @@ export default function Home() {
                               color: "var(--foreground)",
                             }}
                           >
-                            <span className="inline-flex items-center gap-2.5 text-sm font-semibold" role="status" aria-live="polite">
-                              {!isSearching ? (
-                                <span className="status-trailing-dots" aria-hidden="true">
-                                  <span />
-                                  <span />
-                                  <span />
-                                  <span />
-                                  <span />
-                                </span>
-                              ) : null}
+                            <span
+                              className="status-shimmer-text text-sm font-semibold leading-5"
+                              data-mode={isSearching ? "search" : "thinking"}
+                              role="status"
+                              aria-live="polite"
+                            >
                               {isSearching ? "联网搜索中" : "思考中"}
                             </span>
                           </div>

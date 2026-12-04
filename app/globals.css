@@ -76,6 +76,12 @@
   --loading-bg: #eff3ef;
   --loading-search-bg: #eaf4f3;
   --loading-search-avatar: #2c968b;
+  --loading-shimmer-base: #5b6d66;
+  --loading-shimmer-accent: #d96b4a;
+  --loading-shimmer-peak: #f6c2ae;
+  --loading-search-shimmer-base: #456b67;
+  --loading-search-shimmer-accent: #278f84;
+  --loading-search-shimmer-peak: #8ad8ce;
 
   /* Quick prompt pastel surfaces & icons */
   --qp-1: #fdf0ea;
@@ -211,6 +217,12 @@
   --loading-bg: #f5eee9;
   --loading-search-bg: #e9f4f0;
   --loading-search-avatar: #2d9a8e;
+  --loading-shimmer-base: #6c5d57;
+  --loading-shimmer-accent: #df6a47;
+  --loading-shimmer-peak: #f7c3ad;
+  --loading-search-shimmer-base: #476c65;
+  --loading-search-shimmer-accent: #289186;
+  --loading-search-shimmer-peak: #8adbd0;
 
   --qp-1: #fdece6;
   --qp-2: #e7f6f4;
@@ -338,6 +350,12 @@
   --loading-bg: #232f2b;
   --loading-search-bg: #1e312f;
   --loading-search-avatar: #59bfb3;
+  --loading-shimmer-base: #8ea39b;
+  --loading-shimmer-accent: #eb8464;
+  --loading-shimmer-peak: #fff4ee;
+  --loading-search-shimmer-base: #7ea8a2;
+  --loading-search-shimmer-accent: #59bfb3;
+  --loading-search-shimmer-peak: #e9fffc;
 
   --qp-1: #2f2523;
   --qp-2: #1e2e2d;
@@ -483,6 +501,12 @@
   --loading-bg: #f3f4f6;
   --loading-search-bg: #eff6ff;
   --loading-search-avatar: #60a5fa;
+  --loading-shimmer-base: #52525b;
+  --loading-shimmer-accent: #d97706;
+  --loading-shimmer-peak: #fbbf24;
+  --loading-search-shimmer-base: #3b5998;
+  --loading-search-shimmer-accent: #2563eb;
+  --loading-search-shimmer-peak: #93c5fd;
 
   --qp-1: #c084fc;
   --qp-2: #fb923c;
@@ -610,6 +634,12 @@
   --loading-bg: #17344a;
   --loading-search-bg: #123c4d;
   --loading-search-avatar: #80edcc;
+  --loading-shimmer-base: #8ab0c4;
+  --loading-shimmer-accent: #5bd9e8;
+  --loading-shimmer-peak: #f0fdff;
+  --loading-search-shimmer-base: #82bab5;
+  --loading-search-shimmer-accent: #80edcc;
+  --loading-search-shimmer-peak: #f0fffb;
 
   --qp-1: #5bd9e8;
   --qp-2: #9bd8ea;
@@ -743,6 +773,12 @@
   --loading-bg: #d9d4e7;
   --loading-search-bg: #fec7d7;
   --loading-search-avatar: #a786df;
+  --loading-shimmer-base: #3f3b5c;
+  --loading-shimmer-accent: #7c5ac7;
+  --loading-shimmer-peak: #ffffff;
+  --loading-search-shimmer-base: #582848;
+  --loading-search-shimmer-accent: #9333ea;
+  --loading-search-shimmer-peak: #fff5f8;
 
   --qp-1: #fec7d7;
   --qp-2: #d9d4e7;
@@ -983,43 +1019,44 @@ body {
   transform: rotate(-35deg);
 }
 
-@keyframes status-trailing-orbit {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+@keyframes status-shimmer-sweep {
+  0% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
 }
 
-.status-trailing-dots {
-  position: relative;
+.status-shimmer-text {
   display: inline-block;
-  width: 1.25rem;
-  height: 1.25rem;
-  flex-shrink: 0;
+  color: transparent;
+  background-image: linear-gradient(
+    110deg,
+    var(--loading-shimmer-base) 0%,
+    var(--loading-shimmer-base) 36%,
+    var(--loading-shimmer-accent) 45%,
+    var(--loading-shimmer-peak) 50%,
+    var(--loading-shimmer-accent) 55%,
+    var(--loading-shimmer-base) 64%,
+    var(--loading-shimmer-base) 100%
+  );
+  background-size: 320% 100%;
+  background-position: 100% 50%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: status-shimmer-sweep 2.2s linear infinite;
 }
 
-.status-trailing-dots > span {
-  position: absolute;
-  inset: 0;
-  animation: status-trailing-orbit 1.5s ease-in-out infinite;
-  will-change: transform;
+.status-shimmer-text[data-mode="search"] {
+  background-image: linear-gradient(
+    110deg,
+    var(--loading-search-shimmer-base) 0%,
+    var(--loading-search-shimmer-base) 36%,
+    var(--loading-search-shimmer-accent) 45%,
+    var(--loading-search-shimmer-peak) 50%,
+    var(--loading-search-shimmer-accent) 55%,
+    var(--loading-search-shimmer-base) 64%,
+    var(--loading-search-shimmer-base) 100%
+  );
 }
-
-.status-trailing-dots > span::before {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: 4px;
-  height: 4px;
-  margin-left: -2px;
-  border-radius: 999px;
-  content: "";
-  background: currentColor;
-}
-
-.status-trailing-dots > span:nth-child(1) { animation-delay: 0s; opacity: 1; }
-.status-trailing-dots > span:nth-child(2) { animation-delay: 0.1s; opacity: 0.72; }
-.status-trailing-dots > span:nth-child(3) { animation-delay: 0.2s; opacity: 0.52; }
-.status-trailing-dots > span:nth-child(4) { animation-delay: 0.3s; opacity: 0.34; }
-.status-trailing-dots > span:nth-child(5) { animation-delay: 0.4s; opacity: 0.18; }
 
 @keyframes favorite-star-pop {
   0% { transform: scale(1) rotate(0deg); }
@@ -1102,10 +1139,17 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .status-icon-search svg,
-  .status-trailing-dots > span,
+  .status-shimmer-text,
   .favorite-btn[data-burst="true"] .favorite-star-icon,
   .favorite-sparkles > span {
     animation: none;
+  }
+  .status-shimmer-text {
+    background-image: none;
+    background-clip: border-box;
+    -webkit-background-clip: border-box;
+    color: var(--foreground);
+    -webkit-text-fill-color: currentColor;
   }
   .favorite-label-wrap,
   .favorite-star-icon {
@@ -1114,10 +1158,6 @@ body {
   .favorite-sparkles {
     display: none;
   }
-  .status-trailing-dots > span:nth-child(2) { transform: rotate(-28deg); }
-  .status-trailing-dots > span:nth-child(3) { transform: rotate(-56deg); }
-  .status-trailing-dots > span:nth-child(4) { transform: rotate(-84deg); }
-  .status-trailing-dots > span:nth-child(5) { transform: rotate(-112deg); }
 }
 
 /* Block awkward cramped phone landscape without affecting iPad landscape or Android soft keyboards. */
