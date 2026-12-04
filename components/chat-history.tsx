@@ -115,12 +115,12 @@ function SidebarSessionRow({
           <SessionTitle
             title={session.title}
             className={cn(
-              "block truncate text-xs",
+              "block truncate text-sm",
               isActive ? "font-semibold" : "font-medium",
             )}
           />
           <span
-            className="mt-0.5 block truncate text-[10px]"
+            className="mt-0.5 block truncate text-xs"
             style={{ color: "var(--header-subtitle)" }}
           >
             {sessionContext(session)} · {relativeTime(session.updatedAt)}
