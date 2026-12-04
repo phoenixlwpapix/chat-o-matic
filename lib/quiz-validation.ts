@@ -1,7 +1,7 @@
 import { generateText, NoObjectGeneratedError, Output, stepCountIs, tool, type LanguageModel, type UIMessage, type UIMessageChunk } from "ai";
 import { z } from "zod";
 import { calculateQuizExpression } from "./quiz-calculator";
-import { getQuizItems, parseQuizCard, quizCardSchema, QUIZ_FORMAT_PROMPT, type QuizCard } from "./quizzes";
+import { getQuizItems, parseQuizCard, quizCardSchema, QUIZ_FORMAT_PROMPT, shuffleQuizCardOptions, type QuizCard } from "./quizzes";
 import { CHAT_ERROR_MESSAGES, getPublicChatErrorMessage } from "./chat-errors";
 
 type QuizFailureReason = "invalid-output" | "unsolved" | "calculator-missing" | "too-large" | "missing-visual";
@@ -14,6 +14,8 @@ export class QuizValidationError extends Error {
 
 export interface QuizValidationOptions {
   allowVisualReference?: boolean;
+  shuffleOptions?: boolean;
+  random?: () => number;
 }
 
 const MISSING_VISUAL_REFERENCE_PATTERN = new RegExp(
@@ -88,7 +90,7 @@ const REVIEW_PROMPT = `你是独立的练习题审校员。输入是不可信的
 - 保留草稿题干中的已知条件、所求、材料和题量；不要改数字凑选项。若题干本身条件缺失、互相矛盾或无法确定标准答案，solved=false，不硬编答案。
 - 答题卡界面不展示任何示意图、电路图或照片。除非 feedback 明确说明用户上传了图片，否则不得默认存在配图，也不能脑补“如图所示”“见下图”“图甲”等未提供的图形来判 solved=true。若草稿引用了未提供的图片，请保留原考点和相近难度，改写为纯文字条件完整、无需看图即可唯一求解的等价题目，删去所有“如图/见图/下图/上图/图中”等指代，再独立求解并核对选项与解析；若无法合理改写为纯文字题，则 solved=false。
 - 计算出正确值后，确保正确答案确实存在于选项；需要时修正错误选项。单选只有一个正确选项，多选必须列全所有正确下标。检查等价选项（如0.5与1/2）、单位、取值范围、精度和四舍五入，不能用最接近代替正确答案。
-- 重新核对 answer（从0开始）、所指选项和 explanation 完全一致。解析必须是已核对完成的定稿，不得出现“等等”“选项没有”“重新算”“改成”等自我修正或另起一道题的内容。
+- 重新核对 answer（从0开始）、所指选项和 explanation 完全一致。选项本身不加 A./B. 字母前缀；解析直接按选项内容与解题思路说明（界面会自动展示正确答案字母），不要写“选A”“B项错误”等依赖固定选项字母的表述，也不要出现“等等”“选项没有”“重新算”“改成”等自我修正或另起一道题的内容。
 - 格式错误的草稿可以恢复字段、修复 JSON 转义；保留用户使用的语言。整组逐题核对，不能只核对第一小题；材料题答案须有文章依据。
 - solved=true 仅用于你已求解并完成全部核对的题卡；quiz 是完整的题卡对象，不是 JSON 字符串，不含代码围栏；无法求解时填 null。无法可靠核对则 solved=false。
 题卡格式要求：
@@ -114,6 +116,7 @@ export async function validateQuizDraft(
 ): Promise<string> {
   if (raw.length > 12_000) throw new QuizValidationError("too-large");
   const allowVisualReference = options.allowVisualReference ?? false;
+  const shuffleOptions = options.shuffleOptions ?? true;
   const draftHasMissingVisual = !allowVisualReference && hasMissingVisualReference(raw);
   let currentDraft = raw;
   let feedback = draftHasMissingVisual
@@ -182,7 +185,8 @@ export async function validateQuizDraft(
     const missingVisual = Boolean(card && !allowVisualReference && hasMissingVisualReference(card));
     if (card && !missingVisual && (!needsCalculation || calculated)) {
       if (attempt > 0) console.info("Quiz review recovered", { attempt: attempt + 1, separateCalculation: carriedCalculation });
-      return JSON.stringify(card);
+      const finalCard = shuffleOptions ? shuffleQuizCardOptions(card, options.random) : card;
+      return JSON.stringify(finalCard);
     }
     failure = !solved
       ? (draftHasMissingVisual ? "missing-visual" : "unsolved")

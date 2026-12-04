@@ -198,6 +198,73 @@ export function isCorrectAnswer(quiz: QuizSpec, selected: number[]): boolean {
     selected.every((index) => quiz.answer.includes(index));
 }
 
+const POSITIONAL_OPTION_PATTERN = new RegExp(
+  [
+    // Chinese positional / aggregate options: 以上都对 / 上述均不正确 / 前两项 / A和B都正确
+    String.raw`^(?:以上|上述)(?:都|全|全部|均|皆|各项|选项|说法|叙述|描述|结论|条件|答案|几项|两项|三项|四项|仅|只有|无|都不|均不|全不|都不是|均不是|正确|不正确|对|不对|错)`,
+    String.raw`(?:以上|上述)(?:各项|选项|说法|叙述|描述|结论|答案|几项|两项|三项|四项|都对|全对|均对|皆对|都错|全错|均错|皆错|都正确|全正确|均正确|皆正确|都不正确|均不正确|全不正确|都不对|均不对|全不对|都是|均是|全是|都不是|均不是|全不是|均符合|都符合|均不符合|都不符合|均成立|都成立|均不成立|都不成立)`,
+    String.raw`(?:前|后)[两二三四几]项`,
+    String.raw`(?:其他|其余)(?:选项|各项)(?:都|均|全)`,
+    String.raw`选项\s*[A-F](?=$|[^A-Za-z0-9])`,
+    String.raw`(?<![A-Za-z0-9])[（(]?[A-F][)）]?\s*[、和与及]\s*[（(]?[A-F][)）]?\s*(?:都|均|全|同时|选项|项)`,
+    // English positional / aggregate options: All of the above / None of the above / Both A and B / Option A
+    String.raw`\b(?:[Aa]ll|[Nn]one|[Bb]oth|[Nn]either)\s+of\s+the\s+(?:above|below|preceding|following)\b`,
+    String.raw`\b(?:[Bb]oth|[Nn]either)\s+(?:[Oo]ptions?\s+)?[A-F]\s+(?:and|nor)\s+(?:[Oo]ptions?\s+)?[A-F]\b`,
+    String.raw`\b(?:[Oo]ption|[Cc]hoice)s?\s+[A-F]\b`,
+  ].join("|"),
+);
+
+const EXPLANATION_LETTER_REFERENCE_PATTERN = new RegExp(
+  [
+    // Chinese: 选A / 故选 B / 答案是C / 正确答案为 A、C
+    String.raw`(?:^|[，。；：、（）()\s故应因此所以则即])(?:应选|故选|选|选择|答案(?:为|是)|正确(?:答案|选项)(?:为|是)?)\s*[（(]?[A-F](?:[、,，和与及\s]*[A-F])*[)）]?(?=$|[^A-Za-z0-9组类队型班同学人点])`,
+    // Chinese: A项 / B、C项 / A选项 / 选项B
+    String.raw`(?<![A-Za-z0-9])[A-F](?:[、,，和与及][A-F])*\s*(?:项|选项)`,
+    String.raw`选项\s*[A-F](?=$|[^A-Za-z0-9])`,
+    // English: Option A / Choice B / Answer is C / Choose D (strictly uppercase A-F to avoid indefinite article "a")
+    String.raw`\b(?:[Oo]ption|[Cc]hoice)s?\s+[A-F]\b`,
+    String.raw`\b(?:[Cc]orrect\s+)?[Aa]nswer\s*(?:is|:)\s*[A-F]\b`,
+    String.raw`\b[Cc]hoose\s+[A-F]\b`,
+  ].join("|"),
+);
+
+function hasSequentialLetterPrefixes(options: string[]): boolean {
+  return options.every((option, index) => {
+    const letter = String.fromCharCode(65 + index);
+    return new RegExp(`^[（(]?${letter}[)）.、:：]\\s*\\S`).test(option.trimStart());
+  });
+}
+
+function canSafelyShuffleQuiz(quiz: QuizSpec): boolean {
+  if (quiz.type === "boolean" || quiz.options.length < 2) return false;
+  if (hasSequentialLetterPrefixes(quiz.options)) return false;
+  if (quiz.options.some((option) => POSITIONAL_OPTION_PATTERN.test(option.trim()))) return false;
+  if (EXPLANATION_LETTER_REFERENCE_PATTERN.test(quiz.explanation)) return false;
+  return true;
+}
+
+export function shuffleQuizSpec(quiz: QuizSpec, random: () => number = Math.random): QuizSpec {
+  if (!canSafelyShuffleQuiz(quiz)) return quiz;
+  const order = quiz.options.map((_, index) => index);
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  const options = order.map((originalIndex) => quiz.options[originalIndex]);
+  const answer = quiz.answer.map((originalIndex) => order.indexOf(originalIndex)).sort((a, b) => a - b);
+  return { ...quiz, options, answer };
+}
+
+export function shuffleQuizCardOptions(card: QuizCard, random: () => number = Math.random): QuizCard {
+  if ("questions" in card) {
+    return {
+      ...card,
+      questions: card.questions.map((question) => shuffleQuizSpec(question, random)),
+    };
+  }
+  return shuffleQuizSpec(card, random);
+}
+
 export function readQuizAnswers(metadata: unknown): QuizAnswer[] {
   if (!metadata || typeof metadata !== "object" || !("quizAnswers" in metadata) || !Array.isArray(metadata.quizAnswers)) return [];
   return metadata.quizAnswers.slice(0, 8).flatMap((entry) => {
@@ -252,7 +319,7 @@ export const QUIZ_FORMAT_PROMPT = `输出严格 JSON 的 quiz 代码块，例如
 - 【材料题组】阅读理解用 {"type":"reading","passage":"完整文章","questions":[普通题对象...]}；完形填空用 {"type":"cloze","passage":"含[1]、[2]、[3]编号空位的完整文章","questions":[逐空单选题对象...]}。完形空位按 [1] 到 [n] 连续编号且各出现一次，不在文章中填答案。整组 JSON 最多 10000 字符，passage 最多 3000 字，每组 1–6 道小题（默认 3 道）；正文不重复整篇文章。
 - 【排版与公式】题干、选项和解析可用简单 Markdown；仅真正数学表达式用 $...$ / $$...$$，英语单词、例句和语法结构（如 had + 过去分词）用普通文字或斜体；JSON 内反斜杠须正确转义，不嵌套代码块、图表或答题卡。
 - 【纯文字自洽（无配图）】答题卡不显示示意图、电路图或照片。除非用户上传了图片并要求围绕该图出题，否则禁止使用“如图所示”“如图”“如图甲”“见下图”“上图/下图/右图”“根据示意图/电路图”“in the figure/diagram shown/below”等依赖未提供图片的措辞。物理电路、受力、光路、几何与函数题须用文字完整描述连接方式、位置关系和已知量，确保不看图即可唯一求解；离不开图的题改出纯文字可表述的同考点题型。
-- 【先求解，再编选项】先独立求出精确答案，核对条件、单位、可解性与解的唯一性，再编写正确选项与干扰项，最后填写 answer 与面向学生的定稿解析（简明点出关键思路和常见误区）。数学题须代回复核，检查等价选项、取整与精度；未说明近似时不把“最接近”当正确答案。发现草稿有误先内部修正，确保题干、options、answer 与 explanation 完全一致，绝不把“等等、重新算、选项没有、改成”等试算或自纠过程写进解析或正文。
+- 【先求解，再编选项】先独立求出精确答案，核对条件、单位、可解性与解的唯一性，再编写干扰项与正确选项并打乱顺序（不要总是把正确答案放在第一项），最后填写 answer 与面向学生的定稿解析（简明点出关键思路和常见误区）。选项本身不要加 A./B. 等字母前缀，尽量避免“以上都对”“A和B都正确”等依赖固定顺序的选项；解析直接按内容和解题思路说明（界面会自动展示正确答案字母），不要写“选A”“B项错误”等依赖固定选项字母的表述。数学题须代回复核，检查等价选项、取整与精度；未说明近似时不把“最接近”当正确答案。发现草稿有误先内部修正，确保题干、options、answer 与 explanation 完全一致，绝不把“等等、重新算、选项没有、改成”等试算或自纠过程写进解析或正文。
 - 【难度】未指定年级时，默认贴合 10–16 岁常见高小至中学水平，避免默认出大学或超纲竞赛题。`;
 
 export const QUIZ_PROMPT = `【互动答题卡】

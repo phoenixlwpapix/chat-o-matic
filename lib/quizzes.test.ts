@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseQuiz, isCorrectAnswer, readQuizAnswers, describeQuizAnswer, withQuizAnswerContext, QUIZ_FOLLOW_UP_PROMPTS, LEGACY_QUIZ_FOLLOW_UP_PROMPTS, isQuizExplanationReply, isNextQuizPrompt, buildQuizSessionPrompt, buildQuizContinuationPrompt } from "./quizzes";
+import { parseQuiz, isCorrectAnswer, readQuizAnswers, describeQuizAnswer, withQuizAnswerContext, shuffleQuizCardOptions, QUIZ_FOLLOW_UP_PROMPTS, LEGACY_QUIZ_FOLLOW_UP_PROMPTS, isQuizExplanationReply, isNextQuizPrompt, buildQuizSessionPrompt, buildQuizContinuationPrompt, type QuizCard, type QuizSpec } from "./quizzes";
 import { normalizeSessions, toStoredMessages, upsertSession } from "./chat-history";
 import { buildChatSystemPrompt } from "./search-modes";
 import { parseChatRequest } from "./chat-request";
@@ -131,5 +131,90 @@ describe("interactive quizzes", () => {
     expect(prompt).toContain("如图所示");
     const quiz = parseQuiz(JSON.stringify({ ...question, type: "multiple", question: "题".repeat(2000), options: Array.from({ length: 6 }, (_, i) => `${i}${"选".repeat(499)}`), answer: [0, 1, 2, 3, 4, 5] }))!;
     expect(describeQuizAnswer(quiz, quiz.answer).length).toBeLessThan(2500);
+  });
+
+  it("shuffles single, multiple, and grouped quiz options while remapping answers accurately", () => {
+    // Deterministic Fisher-Yates values that reverse/rotate indices (never identity).
+    const fixedRandom = () => 0;
+
+    const single: QuizSpec = {
+      type: "single",
+      question: "下面哪个数是质数？",
+      options: ["11", "9", "15", "21"],
+      answer: [0],
+      explanation: "11 只有 1 和自身两个正因数，所以是质数。",
+    };
+    const shuffledSingle = shuffleQuizCardOptions(single, fixedRandom) as QuizSpec;
+    expect(shuffledSingle.options).not.toEqual(single.options);
+    expect([...shuffledSingle.options].sort()).toEqual([...single.options].sort());
+    expect(shuffledSingle.answer).toHaveLength(1);
+    expect(shuffledSingle.options[shuffledSingle.answer[0]]).toBe("11");
+
+    const multiple: QuizSpec = {
+      type: "multiple",
+      question: "下面哪些数是质数？",
+      options: ["2", "9", "11", "15"],
+      answer: [0, 2],
+      explanation: "2 和 11 都是质数，9 和 15 都是合数。",
+    };
+    const shuffledMultiple = shuffleQuizCardOptions(multiple, fixedRandom) as QuizSpec;
+    expect(shuffledMultiple.options).not.toEqual(multiple.options);
+    expect(shuffledMultiple.answer).toEqual([...shuffledMultiple.answer].sort((a, b) => a - b));
+    expect(shuffledMultiple.answer.map((index) => shuffledMultiple.options[index]).sort()).toEqual(["11", "2"]);
+
+    const group: QuizCard = {
+      type: "cloze",
+      passage: "Tom [1] to school and [2] a book.",
+      questions: [
+        { type: "single", question: "第 1 空", options: ["walked", "walk", "walking", "walks"], answer: [0], explanation: "叙述过去发生的动作，使用过去式 walked。" },
+        { type: "single", question: "第 2 空", options: ["read", "reads", "reading", "to read"], answer: [0], explanation: "与前文时态一致，使用过去式 read。" },
+      ],
+    };
+    const shuffledGroup = shuffleQuizCardOptions(group, fixedRandom);
+    expect("questions" in shuffledGroup).toBe(true);
+    if ("questions" in shuffledGroup) {
+      expect(shuffledGroup.passage).toBe(group.passage);
+      expect(shuffledGroup.questions[0].options).not.toEqual(group.questions[0].options);
+      expect(shuffledGroup.questions[0].options[shuffledGroup.questions[0].answer[0]]).toBe("walked");
+      expect(shuffledGroup.questions[1].options).not.toEqual(group.questions[1].options);
+      expect(shuffledGroup.questions[1].options[shuffledGroup.questions[1].answer[0]]).toBe("read");
+    }
+  });
+
+  it("skips shuffling for boolean, positional, letter-prefixed, or letter-referenced explanations without false positives", () => {
+    const fixedRandom = () => 0;
+
+    const booleanQuiz: QuizSpec = {
+      type: "boolean",
+      question: "1 是质数。",
+      options: ["正确", "错误"],
+      answer: [1],
+      explanation: "质数必须大于 1。",
+    };
+    expect(shuffleQuizCardOptions(booleanQuiz, fixedRandom)).toEqual(booleanQuiz);
+
+    const positionalQuizzes: QuizSpec[] = [
+      { type: "single", question: "下列说法正确的是？", options: ["地球绕太阳转", "月球绕地球转", "太阳是恒星", "以上都对"], answer: [3], explanation: "三条陈述都正确。" },
+      { type: "single", question: "Which is true?", options: ["Sky is blue", "Grass is green", "Water is wet", "All of the above"], answer: [3], explanation: "Every statement is true." },
+      { type: "single", question: "哪个成立？", options: ["条件1", "条件2", "A和B都正确", "都不正确"], answer: [2], explanation: "两条条件同时满足。" },
+      { type: "single", question: "哪个是质数？", options: ["A. 11", "B. 9", "C. 15", "D. 21"], answer: [0], explanation: "11 是质数。" },
+      { type: "single", question: "哪个是质数？", options: ["11", "9", "15", "21"], answer: [0], explanation: "11 只有 1 和自身两个因数，故选 A。" },
+      { type: "single", question: "哪个是质数？", options: ["11", "9", "15", "21"], answer: [0], explanation: "A 项正确，其余三项均为合数。" },
+      { type: "single", question: "Which is prime?", options: ["11", "9", "15", "21"], answer: [0], explanation: "Option A is prime because it has only two divisors." },
+    ];
+    for (const unsafeQuiz of positionalQuizzes) {
+      expect(shuffleQuizCardOptions(unsafeQuiz, fixedRandom)).toEqual(unsafeQuiz);
+    }
+
+    const safeQuizzes: QuizSpec[] = [
+      { type: "single", question: "成年人的年龄标准是？", options: ["18岁以上", "16岁以上", "14岁以上", "12岁以上"], answer: [0], explanation: "通常以 18 周岁为成年标准。" },
+      { type: "single", question: "求电流大小", options: ["0.2 A", "0.1 A", "0.3 A", "0.6 A"], answer: [0], explanation: "总电阻 $R=30\\,\\Omega$，电流 $I=6/30=0.2\\,\\text{A}$。" },
+      { type: "single", question: "Which is prime?", options: ["11", "9", "15", "21"], answer: [0], explanation: "The answer is a prime number, 11." },
+    ];
+    for (const safeQuiz of safeQuizzes) {
+      const shuffled = shuffleQuizCardOptions(safeQuiz, fixedRandom) as QuizSpec;
+      expect(shuffled.options).not.toEqual(safeQuiz.options);
+      expect(shuffled.options[shuffled.answer[0]]).toBe(safeQuiz.options[safeQuiz.answer[0]]);
+    }
   });
 });

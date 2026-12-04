@@ -113,7 +113,7 @@ describe("quiz reviewer", () => {
       checked(JSON.stringify(corrected), true),
     ];
     const model = new MockLanguageModelV3({ doGenerate: async () => responses[call++] });
-    expect(parseQuizCard(await validateQuizDraft(JSON.stringify(draft), model))).toEqual(corrected);
+    expect(parseQuizCard(await validateQuizDraft(JSON.stringify(draft), model, undefined, { shuffleOptions: false }))).toEqual(corrected);
     expect(model.doGenerateCalls[1].toolChoice).toEqual({ type: "tool", toolName: "calculate" });
     expect(model.doGenerateCalls[1].responseFormat).not.toMatchObject({ type: "json" });
     expect(model.doGenerateCalls[2].responseFormat).toMatchObject({ type: "json" });
@@ -123,7 +123,7 @@ describe("quiz reviewer", () => {
   it("retries structural failures, then returns a parseable corrected card", async () => {
     let call = 0;
     const model = new MockLanguageModelV3({ doGenerate: async () => call++ === 0 ? checked("{}") : checked(JSON.stringify(corrected)) });
-    expect(parseQuizCard(await validateQuizDraft(JSON.stringify(draft), model))).toEqual(corrected);
+    expect(parseQuizCard(await validateQuizDraft(JSON.stringify(draft), model, undefined, { shuffleOptions: false }))).toEqual(corrected);
     expect(model.doGenerateCalls).toHaveLength(2);
   });
   it("rejects unsolved questions and numeric reviews without calculator evidence", async () => {
@@ -143,9 +143,27 @@ describe("quiz reviewer", () => {
     const model = new MockLanguageModelV3({ doGenerate: async () => responses[call++] });
     const result = await validateQuizDraft(JSON.stringify(draft), model);
     const card = parseQuizCard(result);
-    expect(card && !("questions" in card) ? card.answer : null).toEqual([2]);
+    expect(card && !("questions" in card) ? card.options[card.answer[0]] : null).toBe("4.8天");
     expect(JSON.stringify(model.doGenerateCalls[1].prompt)).toContain('4.800000000000001');
     expect(JSON.stringify(model.doGenerateCalls[0].prompt)).not.toContain("再来一题");
+  });
+  it("shuffles reviewed options by default so answers are not stuck at index 0", async () => {
+    const answerAtZero = {
+      type: "single" as const,
+      question: "下面哪个数是质数？",
+      options: ["11", "9", "15", "21"],
+      answer: [0],
+      explanation: "11 只有 1 和自身两个正因数，所以是质数。",
+    };
+    const model = new MockLanguageModelV3({ doGenerate: async () => checked(JSON.stringify(answerAtZero)) });
+    const result = await validateQuizDraft(JSON.stringify(answerAtZero), model, undefined, { random: () => 0 });
+    const card = parseQuizCard(result);
+    expect(card && !("questions" in card)).toBe(true);
+    if (card && !("questions" in card)) {
+      expect(card.options).not.toEqual(answerAtZero.options);
+      expect(card.answer).not.toEqual([0]);
+      expect(card.options[card.answer[0]]).toBe("11");
+    }
   });
 });
 
@@ -227,7 +245,7 @@ describe("missing visual reference guard", () => {
     const model = new MockLanguageModelV3({
       doGenerate: async () => checked(JSON.stringify(selfContainedCircuit)),
     });
-    const result = await validateQuizDraft(JSON.stringify(visualCircuitDraft), model);
+    const result = await validateQuizDraft(JSON.stringify(visualCircuitDraft), model, undefined, { shuffleOptions: false });
     expect(parseQuizCard(result)).toEqual(selfContainedCircuit);
     expect(model.doGenerateCalls).toHaveLength(1);
     expect(JSON.stringify(model.doGenerateCalls[0].prompt)).toContain("答题卡不展示任何图片");
@@ -238,7 +256,7 @@ describe("missing visual reference guard", () => {
     const recoveringModel = new MockLanguageModelV3({
       doGenerate: async () => call++ === 0 ? checked(JSON.stringify(visualCircuitDraft)) : checked(JSON.stringify(selfContainedCircuit)),
     });
-    expect(parseQuizCard(await validateQuizDraft(JSON.stringify(visualCircuitDraft), recoveringModel))).toEqual(selfContainedCircuit);
+    expect(parseQuizCard(await validateQuizDraft(JSON.stringify(visualCircuitDraft), recoveringModel, undefined, { shuffleOptions: false }))).toEqual(selfContainedCircuit);
     expect(recoveringModel.doGenerateCalls).toHaveLength(2);
     expect(console.warn).toHaveBeenCalledWith("Quiz review rejected", expect.objectContaining({ reason: "missing-visual" }));
 
@@ -264,7 +282,7 @@ describe("missing visual reference guard", () => {
       checked(JSON.stringify(rewrittenNumeric), true),
     ];
     const model = new MockLanguageModelV3({ doGenerate: async () => responses[call++] });
-    expect(parseQuizCard(await validateQuizDraft(JSON.stringify(visualCircuitDraft), model))).toEqual(rewrittenNumeric);
+    expect(parseQuizCard(await validateQuizDraft(JSON.stringify(visualCircuitDraft), model, undefined, { shuffleOptions: false }))).toEqual(rewrittenNumeric);
     expect(JSON.stringify(model.doGenerateCalls[1].prompt)).toContain("串联");
     expect(JSON.stringify(model.doGenerateCalls[1].prompt)).not.toContain("如图所示");
     expect(JSON.stringify(model.doGenerateCalls[2].prompt)).toContain("串联");
@@ -274,7 +292,7 @@ describe("missing visual reference guard", () => {
     const model = new MockLanguageModelV3({
       doGenerate: async () => checked(JSON.stringify(visualCircuitDraft)),
     });
-    const result = await validateQuizDraft(JSON.stringify(visualCircuitDraft), model, undefined, { allowVisualReference: true });
+    const result = await validateQuizDraft(JSON.stringify(visualCircuitDraft), model, undefined, { allowVisualReference: true, shuffleOptions: false });
     expect(parseQuizCard(result)).toEqual(visualCircuitDraft);
     expect(model.doGenerateCalls).toHaveLength(1);
   });
