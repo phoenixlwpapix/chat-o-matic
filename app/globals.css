@@ -952,6 +952,10 @@ body {
   font-size: var(--chat-font-size);
 }
 
+.chat-message .markdown-content {
+  line-height: 1.65;
+}
+
 .chat-input {
   font-family: var(--chat-font);
   /* Keep iOS from zooming the page when the input receives focus. */

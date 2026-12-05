@@ -13,6 +13,7 @@ import {
   type ResponseAction,
 } from "@/components/response-actions";
 import { SourceList } from "@/components/source-list";
+import { splitUserMessageBlocks } from "@/lib/chat-text";
 import { getMessageLayout } from "@/lib/message-layout";
 import { readQuizAnswers, type QuizAnswer } from "@/lib/quizzes";
 import {
@@ -30,6 +31,32 @@ export function getMessageText(parts: UIMessage["parts"]): string {
     )
     .map((part) => part.text)
     .join("");
+}
+
+function UserMessageText({ text }: { text: string }) {
+  const blocks = useMemo(() => splitUserMessageBlocks(text), [text]);
+  if (blocks.length === 0) return null;
+  if (blocks.length === 1 && blocks[0].type === "paragraph") {
+    return <p className="m-0 whitespace-pre-wrap">{blocks[0].content}</p>;
+  }
+  return (
+    <div className="space-y-1.5">
+      {blocks.map((block, index) =>
+        block.type === "code" ? (
+          <pre
+            key={index}
+            className="m-0 overflow-x-auto whitespace-pre-wrap break-words rounded-xl bg-current/[0.06] px-3 py-2 font-mono text-[0.9em] leading-relaxed"
+          >
+            {block.content}
+          </pre>
+        ) : (
+          <p key={index} className="m-0 whitespace-pre-wrap">
+            {block.content}
+          </p>
+        ),
+      )}
+    </div>
+  );
 }
 
 export interface ChatMessageItemProps {
@@ -222,7 +249,7 @@ export const ChatMessageItem = memo(function ChatMessageItem({
                 switch (part.type) {
                   case "text":
                     return message.role === "user" ? (
-                      <span key={key}>{part.text}</span>
+                      <UserMessageText key={key} text={part.text} />
                     ) : (
                       <MarkdownContent
                         key={key}

@@ -19,13 +19,15 @@ export function ParagraphFollowUp({ quote, onFollowUp, children }: { quote: stri
   useEffect(() => {
     if (open) panelRef.current?.querySelector<HTMLButtonElement>("button")?.focus({ preventScroll: true });
   }, [open]);
-  if (!scope || !onFollowUp || !quote.trim()) return <p>{children}</p>;
+  if (!scope || !onFollowUp || !quote.trim()) {
+    return <p className="my-2 first:mt-0 last:mb-0">{children}</p>;
+  }
   const close = (restoreFocus = false) => scope.close(restoreFocus);
   const select = () => scope.select(panelId);
   const buttonClass =
     "min-h-8 rounded-full bg-[var(--fb-inactive-bg)] px-3 py-1 text-xs font-medium text-[var(--fb-inactive-text)] transition-[background-color,color,opacity,transform] duration-150 hover:opacity-85 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40";
   return (
-    <div className="paragraph-follow-up relative my-3 rounded-xl" data-follow-up-selected={open || undefined}>
+    <div className="paragraph-follow-up relative my-2 rounded-xl first:mt-0 last:mb-0" data-follow-up-selected={open || undefined}>
       <div
         className={
           open

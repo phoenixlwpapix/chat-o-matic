@@ -4,6 +4,7 @@ import {
   memo,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   useSyncExternalStore,
@@ -20,6 +21,7 @@ import {
   WifiOff,
   X,
 } from "lucide-react";
+import { applyPastedText, isCodeClipboard } from "@/lib/chat-text";
 import { MAX_INPUT_LENGTH } from "@/lib/constants";
 import { getSearchMode, type SearchMode } from "@/lib/search-modes";
 import { cn } from "@/lib/utils";
@@ -121,6 +123,7 @@ export const ChatComposer = memo(function ChatComposer({
 }: ChatComposerProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const pendingSelectionRef = useRef<number | null>(null);
   const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
   const preVoiceTextRef = useRef("");
   const [inputValue, setInputValue] = useState("");
@@ -141,11 +144,16 @@ export const ChatComposer = memo(function ChatComposer({
       ? "添加说明，或直接发送图片…"
       : defaultPlaceholder;
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = textareaRef.current;
     if (!el) return;
     el.style.height = "auto";
-    el.style.height = `${Math.min(el.scrollHeight, 128)}px`;
+    el.style.height = `${Math.min(el.scrollHeight, 208)}px`;
+    if (pendingSelectionRef.current !== null) {
+      const pos = Math.min(pendingSelectionRef.current, el.value.length);
+      el.setSelectionRange(pos, pos);
+      pendingSelectionRef.current = null;
+    }
   }, [inputValue]);
 
   useEffect(() => () => {
@@ -259,36 +267,65 @@ export const ChatComposer = memo(function ChatComposer({
   }, []);
 
   const handlePaste = useCallback(
-    async (e: React.ClipboardEvent) => {
+    async (e: React.ClipboardEvent<HTMLTextAreaElement>) => {
       const items = Array.from(e.clipboardData.items);
       const imageFiles = items
         .filter((item) => item.type.startsWith("image/"))
         .map((item) => item.getAsFile())
         .filter((file): file is File => file !== null);
 
-      if (imageFiles.length === 0) return;
+      if (imageFiles.length > 0) {
+        e.preventDefault();
+
+        const filesToProcess = imageFiles.slice(0, 4 - pendingImages.length);
+        if (filesToProcess.length === 0) return;
+
+        try {
+          const compressed = await Promise.all(
+            filesToProcess.map((file) => compressImage(file)),
+          );
+          setPendingImages((prev) => [...prev, ...compressed].slice(0, 4));
+        } catch (err) {
+          console.error("粘贴图片处理失败:", err);
+        }
+        return;
+      }
+
+      const pastedText = e.clipboardData.getData("text/plain");
+      if (!pastedText) return;
+
+      const preserveBlankLines = isCodeClipboard({
+        types: e.clipboardData.types,
+        html: e.clipboardData.getData("text/html"),
+      });
+      const el = e.currentTarget;
+      const result = applyPastedText({
+        currentValue: inputValue,
+        selectionStart: el.selectionStart ?? inputValue.length,
+        selectionEnd: el.selectionEnd ?? inputValue.length,
+        pastedText,
+        maxLength: MAX_INPUT_LENGTH,
+        preserveBlankLines,
+      });
+
+      if (!result.changedFromNative) return;
 
       e.preventDefault();
-
-      const filesToProcess = imageFiles.slice(0, 4 - pendingImages.length);
-      if (filesToProcess.length === 0) return;
-
-      try {
-        const compressed = await Promise.all(
-          filesToProcess.map((file) => compressImage(file)),
-        );
-        setPendingImages((prev) => [...prev, ...compressed].slice(0, 4));
-      } catch (err) {
-        console.error("粘贴图片处理失败:", err);
+      if (result.value === inputValue) {
+        el.setSelectionRange(result.cursor, result.cursor);
+        return;
       }
+      pendingSelectionRef.current = result.cursor;
+      setInputValue(result.value);
     },
-    [pendingImages.length],
+    [inputValue, pendingImages.length],
   );
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (isLoading) return;
-    if (!inputValue.trim() && pendingImages.length === 0) return;
+    const trimmedText = inputValue.trim();
+    if (!trimmedText && pendingImages.length === 0) return;
 
     const files: ChatComposerImageFile[] = pendingImages.map((dataUrl) => ({
       type: "file" as const,
@@ -297,7 +334,7 @@ export const ChatComposer = memo(function ChatComposer({
     }));
 
     onSend({
-      text: inputValue || "请看这张图片，帮我解决问题",
+      text: trimmedText || "请看这张图片，帮我解决问题",
       files,
     });
 
@@ -361,7 +398,7 @@ export const ChatComposer = memo(function ChatComposer({
           name="message"
           autoComplete="off"
           className={cn(
-            "chat-input block max-h-32 min-h-12 w-full resize-none overflow-y-auto border-0 bg-transparent px-4 pb-2 text-base font-medium leading-6 placeholder:text-transparent focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 md:placeholder:text-[var(--input-placeholder)]",
+            "chat-input block max-h-52 min-h-12 w-full resize-none overflow-y-auto border-0 bg-transparent px-4 pb-2 text-base font-medium leading-6 placeholder:text-transparent focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 md:placeholder:text-[var(--input-placeholder)]",
             pendingImages.length > 0 ? "pt-2.5" : "pt-3.5",
           )}
           style={{ color: "var(--input-text)" }}
